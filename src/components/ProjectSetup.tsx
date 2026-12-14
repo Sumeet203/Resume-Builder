@@ -1,13 +1,12 @@
 "use client";
 
 import axios from "axios";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
-
 import { ArrowLeft, ArrowRight, Plus, Trash2, Sparkles } from "lucide-react";
 
 interface Props {
-  resumeId: any;
+  resumeId: string;
   onNext: () => void;
   onBack: () => void;
 }
@@ -25,6 +24,8 @@ interface FormValues {
 }
 
 export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
+  const [aiIndex, setAiIndex] = useState<number | null>(null);
+
   const {
     register,
     control,
@@ -53,49 +54,64 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
   });
 
   useEffect(() => {
-    fetchResume();
-  }, []);
-
-  const fetchResume = async () => {
-    try {
-      const { data } = await axios.get(`/api/resumes/${resumeId}`);
-
-      if (data.resume.projects?.length) {
-        reset({
-          projects: data.resume.projects.map((project: any) => ({
-            ...project,
-            techStack: Array.isArray(project.techStack)
-              ? project.techStack.join(", ")
-              : "",
-          })),
-        });
+    if (!resumeId) return;
+    const fetchResume = async () => {
+      try {
+        const { data } = await axios.get(`/api/resumes/${resumeId}`);
+        const resume = data?.data || data?.resume;
+        if (resume?.projects?.length) {
+          reset({
+            projects: resume.projects.map(
+              (project: {
+                title?: string;
+                techStack?: string[] | string;
+                description?: string;
+                githubUrl?: string;
+                liveUrl?: string;
+              }) => ({
+                title: project.title || "",
+                description: project.description || "",
+                githubUrl: project.githubUrl || "",
+                liveUrl: project.liveUrl || "",
+                techStack: Array.isArray(project.techStack)
+                  ? project.techStack.join(", ")
+                  : project.techStack || "",
+              })
+            ),
+          });
+        }
+      } catch (error) {
+        console.error(error);
       }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    };
+    fetchResume();
+  }, [resumeId, reset]);
 
   const generateDescription = async (index: number) => {
     try {
+      setAiIndex(index);
       const project = watch(`projects.${index}`);
+      const stack = project.techStack
+        ? project.techStack.split(",").map((t) => t.trim()).filter(Boolean)
+        : ["TypeScript", "React", "Next.js"];
 
-      const { data: resumeData } = await axios.get(`/api/resumes/${resumeId}`);
+      const { data } = await axios.post("/api/ai/generate-project-description", {
+        jobTitle: project.title || "Full-Stack Developer",
+        experienceLevel: "Mid-Level",
+        techStack: stack,
+      });
 
-      const resume = resumeData.resume;
-
-      const { data } = await axios.post(
-        "/api/ai/generate-project-description",
-        {
-          jobTitle: "web developer",
-          experienceLevel: "mid-level",
-          techStack: ["html", "css", "react", "nodejs"],
-        }
-      );
-      console.log("data we get from project description", data);
-
-      setValue(`projects.${index}.description`, data.data.projectDescription);
+      const desc =
+        data?.data?.projectDescription ||
+        data?.data?.description ||
+        "";
+      if (desc) {
+        setValue(`projects.${index}.description`, desc);
+      }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+    } finally {
+      setAiIndex(null);
     }
   };
 
@@ -103,149 +119,166 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
     try {
       const formattedProjects = values.projects.map((project) => ({
         ...project,
-        techStack: project.techStack.split(",").map((tech) => tech.trim()),
+        techStack: project.techStack
+          .split(",")
+          .map((tech) => tech.trim())
+          .filter(Boolean),
       }));
 
       await axios.patch(`/api/resumes/${resumeId}`, {
         projects: formattedProjects,
       });
-
       onNext();
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4">
-      <div className="max-w-6xl mx-auto">
-        {/* Progress */}
-
-        <div className="mb-8">
-          <div className="flex justify-between mb-2">
-            <span>Step 4 of 8</span>
-
-            <span>50%</span>
-          </div>
-
-          <div className="h-2 bg-slate-200 rounded-full">
-            <div className="h-full w-[50%] bg-violet-600 rounded-full" />
-          </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-headline text-2xl font-semibold text-on-surface">
+            4. Projects
+          </h2>
+          <p className="font-body text-sm text-on-surface-variant">
+            Highlight personal or open-source builds with stack and links.
+          </p>
         </div>
 
-        {/* Card */}
+        <button
+          type="button"
+          onClick={() =>
+            append({
+              title: "",
+              techStack: "",
+              description: "",
+              githubUrl: "",
+              liveUrl: "",
+            })
+          }
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface border border-outline-variant text-on-surface font-label text-xs font-medium hover:border-primary"
+        >
+          <Plus className="w-4 h-4 text-primary" aria-hidden="true" />
+          <span>Add Project</span>
+        </button>
+      </div>
 
-        <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-bold">Projects</h1>
-
-              <p className="text-slate-500 mt-2">Showcase your best work.</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                append({
-                  title: "",
-                  techStack: "",
-                  description: "",
-                  githubUrl: "",
-                  liveUrl: "",
-                })
-              }
-              className="flex items-center gap-2 bg-violet-600 text-white px-4 py-3 rounded-xl"
-            >
-              <Plus size={18} />
-              Add Project
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-            {fields.map((field, index) => (
-              <div key={field.id} className="border rounded-2xl p-6 relative">
+      <div className="flex flex-col gap-6">
+        {fields.map((field, index) => (
+          <div
+            key={field.id}
+            className="p-4 rounded bg-surface border border-outline-variant grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <div className="md:col-span-2 flex items-center justify-between gap-2">
+              <span className="font-mono text-xs text-secondary">
+                Project #{index + 1}
+              </span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => generateDescription(index)}
+                  disabled={aiIndex === index}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container border border-primary/40 text-on-primary-container font-label text-xs font-medium hover:bg-primary hover:text-on-primary transition-colors duration-150 disabled:opacity-50"
+                >
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {aiIndex === index ? "Generating..." : "Generate Description"}
+                  </span>
+                </button>
                 {fields.length > 1 && (
                   <button
                     type="button"
                     onClick={() => remove(index)}
-                    className="absolute top-4 right-4 text-red-500"
+                    className="inline-flex items-center gap-1 text-xs text-on-surface-variant hover:text-error"
                   >
-                    <Trash2 />
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
-
-                <div className="grid md:grid-cols-2 gap-4">
-                  <input
-                    {...register(`projects.${index}.title`)}
-                    placeholder="Project Title"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    {...register(`projects.${index}.techStack`)}
-                    placeholder="React, Next.js, MongoDB"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    {...register(`projects.${index}.githubUrl`)}
-                    placeholder="GitHub URL"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    {...register(`projects.${index}.liveUrl`)}
-                    placeholder="Live URL"
-                    className="border rounded-xl p-3"
-                  />
-                </div>
-
-                <div className="mt-4">
-                  <div className="flex justify-end mb-3">
-                    <button
-                      type="button"
-                      onClick={() => generateDescription(index)}
-                      className="flex items-center gap-2 bg-violet-100 text-violet-700 px-4 py-2 rounded-xl"
-                    >
-                      <Sparkles size={18} />
-                      Generate Description
-                    </button>
-                  </div>
-
-                  <textarea
-                    rows={5}
-                    {...register(`projects.${index}.description`)}
-                    placeholder="Project Description"
-                    className="w-full border rounded-xl p-4"
-                  />
-                </div>
               </div>
-            ))}
-
-            {/* Footer */}
-
-            <div className="flex justify-between">
-              <button
-                type="button"
-                onClick={onBack}
-                className="flex items-center gap-2 px-5 py-3 border rounded-xl"
-              >
-                <ArrowLeft size={18} />
-                Back
-              </button>
-
-              <button
-                disabled={isSubmitting}
-                className="flex items-center gap-2 px-6 py-3 bg-violet-600 text-white rounded-xl"
-              >
-                {isSubmitting ? "Saving..." : "Continue"}
-
-                <ArrowRight size={18} />
-              </button>
             </div>
-          </form>
-        </div>
+
+            <label className="md:col-span-2 flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                Project title
+              </span>
+              <input
+                type="text"
+                placeholder="VectorDiff — Visual AST Code Reviewer"
+                {...register(`projects.${index}.title`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <label className="md:col-span-2 flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                Technology stack
+              </span>
+              <input
+                type="text"
+                placeholder="TypeScript, React 19, Next.js, MongoDB"
+                {...register(`projects.${index}.techStack`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                GitHub URL
+              </span>
+              <input
+                type="url"
+                placeholder="https://github.com/username/project"
+                {...register(`projects.${index}.githubUrl`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                Live project URL
+              </span>
+              <input
+                type="url"
+                placeholder="https://project.dev"
+                {...register(`projects.${index}.liveUrl`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <label className="md:col-span-2 flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                Project description
+              </span>
+              <textarea
+                rows={3}
+                placeholder="Built a browser-based AST diffing engine..."
+                {...register(`projects.${index}.description`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+          </div>
+        ))}
       </div>
-    </div>
+
+      <footer className="pt-4 border-t border-outline-variant flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-sm font-medium"
+        >
+          <ArrowLeft className="w-[18px] h-[18px]" aria-hidden="true" />
+          <span>Previous</span>
+        </button>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="inline-flex items-center gap-2 px-5 py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+        >
+          <span>{isSubmitting ? "Saving..." : "Next: Work Experience"}</span>
+          <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+        </button>
+      </footer>
+    </form>
   );
 }

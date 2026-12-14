@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import axios from "axios";
 import { useForm } from "react-hook-form";
-import { User, Mail, Phone, MapPin, Globe, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 interface Props {
   resumeId: string | null;
@@ -11,11 +11,11 @@ interface Props {
 }
 
 interface PersonalInfoForm {
-  fullName: string;
+  fullname: string;
   email: string;
-  phone: string;
+  mobile: string;
   location: string;
-  linkedin: string;
+  linkedIn: string;
   github: string;
   portfolio: string;
 }
@@ -29,151 +29,147 @@ export default function PersonalInfoStep({ resumeId, onNext }: Props) {
   } = useForm<PersonalInfoForm>();
 
   useEffect(() => {
+    if (!resumeId) return;
+    const fetchResume = async () => {
+      try {
+        const { data } = await axios.get(`/api/resumes/${resumeId}`);
+        const resume = data?.data || data?.resume;
+        if (resume?.personalInfo) {
+          reset({
+            fullname: resume.personalInfo.fullname || resume.personalInfo.fullName || "",
+            email: resume.personalInfo.email || "",
+            mobile: resume.personalInfo.mobile || resume.personalInfo.phone || "",
+            location: resume.personalInfo.location || "",
+            linkedIn: resume.personalInfo.linkedIn || resume.personalInfo.linkedin || "",
+            github: resume.personalInfo.github || "",
+            portfolio: resume.personalInfo.portfolio || "",
+          });
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    };
     fetchResume();
-  }, []);
-
-  const fetchResume = async () => {
-    try {
-      const { data } = await axios.get(`/api/resumes/${resumeId}`);
-
-      reset(data.resume.personalInfo || {});
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  }, [resumeId, reset]);
 
   const onSubmit = async (values: PersonalInfoForm) => {
     try {
       await axios.patch(`/api/resumes/${resumeId}`, {
         personalInfo: values,
       });
-
       onNext();
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4">
-      <div className="max-w-4xl mx-auto">
-        {/* Progress */}
-        <div className="mb-8">
-          <div className="flex justify-between mb-2">
-            <span className="font-medium">Step 1 of 8</span>
-
-            <span className="text-slate-500">12%</span>
-          </div>
-
-          <div className="h-2 bg-slate-200 rounded-full">
-            <div className="h-full w-[12%] bg-violet-600 rounded-full" />
-          </div>
-        </div>
-
-        {/* Card */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-slate-800">
-              Personal Information
-            </h1>
-
-            <p className="text-slate-500 mt-2">
-              Tell recruiters how they can reach you.
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Full Name */}
-            <InputField
-              icon={<User size={18} />}
-              placeholder="John Doe"
-              label="Full Name"
-              register={register("fullName")}
-            />
-
-            {/* Email */}
-            <InputField
-              icon={<Mail size={18} />}
-              placeholder="john@example.com"
-              label="Email"
-              register={register("email")}
-            />
-
-            {/* Phone */}
-            <InputField
-              icon={<Phone size={18} />}
-              placeholder="+91 9876543210"
-              label="Phone Number"
-              register={register("phone")}
-            />
-
-            {/* Location */}
-            <InputField
-              icon={<MapPin size={18} />}
-              placeholder="Bhopal, India"
-              label="Location"
-              register={register("location")}
-            />
-
-            {/* LinkedIn */}
-            <InputField
-              //   icon={<Linkedin size={18} />}
-              placeholder="https://linkedin.com/in/..."
-              label="LinkedIn"
-              register={register("linkedin")}
-            />
-
-            {/* Github */}
-            <InputField
-              //   icon={<Github size={18} />}
-              placeholder="https://github.com/..."
-              label="GitHub"
-              register={register("github")}
-            />
-
-            {/* Portfolio */}
-            <InputField
-              icon={<Globe size={18} />}
-              placeholder="https://portfolio.com"
-              label="Portfolio"
-              register={register("portfolio")}
-            />
-
-            <div className="flex justify-end pt-4">
-              <button
-                disabled={isSubmitting}
-                className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-6 py-3 rounded-xl font-semibold transition"
-              >
-                {isSubmitting ? "Saving..." : "Continue"}
-
-                <ArrowRight size={18} />
-              </button>
-            </div>
-          </form>
-        </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <h2 className="font-headline text-2xl font-semibold text-on-surface">
+          1. Personal Information
+        </h2>
+        <p className="font-body text-sm text-on-surface-variant">
+          Contact details and developer links displayed at the top of your resume.
+        </p>
       </div>
-    </div>
-  );
-}
 
-function InputField({ label, placeholder, icon, register }: any) {
-  return (
-    <div>
-      <label className="block text-sm font-medium text-slate-700 mb-2">
-        {label}
-      </label>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-sm font-medium text-on-surface">
+            Full name
+          </span>
+          <input
+            type="text"
+            placeholder="Maya Lin"
+            {...register("fullname")}
+            className="w-full px-3.5 py-2.5 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          />
+        </label>
 
-      <div className="relative">
-        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-          {icon}
-        </div>
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-sm font-medium text-on-surface">
+            Email
+          </span>
+          <input
+            type="email"
+            placeholder="maya.lin@studio.dev"
+            {...register("email")}
+            className="w-full px-3.5 py-2.5 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          />
+        </label>
 
-        <input
-          {...register}
-          placeholder={placeholder}
-          className="w-full border border-slate-300 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-violet-500"
-        />
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-sm font-medium text-on-surface">
+            Mobile number
+          </span>
+          <input
+            type="tel"
+            placeholder="+1 (415) 555-0192"
+            {...register("mobile")}
+            className="w-full px-3.5 py-2.5 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-sm font-medium text-on-surface">
+            Location
+          </span>
+          <input
+            type="text"
+            placeholder="San Francisco, CA"
+            {...register("location")}
+            className="w-full px-3.5 py-2.5 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-sm font-medium text-on-surface">
+            GitHub
+          </span>
+          <input
+            type="url"
+            placeholder="https://github.com/username"
+            {...register("github")}
+            className="w-full px-3.5 py-2.5 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          />
+        </label>
+
+        <label className="flex flex-col gap-1.5">
+          <span className="font-label text-sm font-medium text-on-surface">
+            LinkedIn
+          </span>
+          <input
+            type="url"
+            placeholder="https://linkedin.com/in/username"
+            {...register("linkedIn")}
+            className="w-full px-3.5 py-2.5 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          />
+        </label>
+
+        <label className="md:col-span-2 flex flex-col gap-1.5">
+          <span className="font-label text-sm font-medium text-on-surface">
+            Portfolio
+          </span>
+          <input
+            type="url"
+            placeholder="https://portfolio.dev"
+            {...register("portfolio")}
+            className="w-full px-3.5 py-2.5 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+          />
+        </label>
       </div>
-    </div>
+
+      <footer className="pt-4 border-t border-outline-variant flex items-center justify-end gap-4">
+        <button
+          disabled={isSubmitting}
+          type="submit"
+          className="inline-flex items-center gap-2 px-5 py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+        >
+          <span>{isSubmitting ? "Saving..." : "Next: Education"}</span>
+          <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+        </button>
+      </footer>
+    </form>
   );
 }

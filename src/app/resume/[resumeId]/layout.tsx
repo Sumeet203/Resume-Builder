@@ -1,15 +1,16 @@
-export default function ResumeLayout({
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/getCurrentUser";
+
+export default async function ResumeLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="flex">
-        {/* <ResumeSidebar /> */}
+  try {
+    await getCurrentUser();
+  } catch {
+    redirect("/auth/login");
+  }
 
-        <main className="flex-1 p-8">{children}</main>
-      </div>
-    </div>
-  );
+  return <div className="min-h-screen bg-surface text-on-surface">{children}</div>;
 }

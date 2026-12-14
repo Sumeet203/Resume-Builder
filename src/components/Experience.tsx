@@ -1,11 +1,10 @@
 "use client";
 
 import axios from "axios";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
-
-import { ArrowLeft, ArrowRight, Plus, Trash2, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Plus, Trash2, Sparkles } from "lucide-react";
 
 interface Props {
   resumeId: string;
@@ -15,20 +14,19 @@ interface Props {
 
 interface ExperienceItem {
   company: string;
-  role: string;
-  employmentType: string;
+  position: string;
   startDate: string;
   endDate: string;
-  currentlyWorking: boolean;
   description: string;
 }
 
 interface FormValues {
-  experience: ExperienceItem[];
+  workExperience: ExperienceItem[];
 }
 
 export default function ExperienceStep({ resumeId, onNext, onBack }: Props) {
-  let router = useRouter();
+  const router = useRouter();
+  const [aiIndex, setAiIndex] = useState<number | null>(null);
 
   const {
     register,
@@ -40,14 +38,12 @@ export default function ExperienceStep({ resumeId, onNext, onBack }: Props) {
     formState: { isSubmitting },
   } = useForm<FormValues>({
     defaultValues: {
-      experience: [
+      workExperience: [
         {
           company: "",
-          role: "",
-          employmentType: "",
+          position: "",
           startDate: "",
           endDate: "",
-          currentlyWorking: false,
           description: "",
         },
       ],
@@ -56,210 +52,229 @@ export default function ExperienceStep({ resumeId, onNext, onBack }: Props) {
 
   const { fields, append, remove } = useFieldArray({
     control,
-    name: "experience",
+    name: "workExperience",
   });
 
   useEffect(() => {
-    fetchResume();
-  }, []);
-
-  const fetchResume = async () => {
-    try {
-      const { data } = await axios.get(`/api/resumes/${resumeId}`);
-
-      if (data.resume.experience?.length) {
-        reset({
-          experience: data.resume.experience,
-        });
+    if (!resumeId) return;
+    const fetchResume = async () => {
+      try {
+        const { data } = await axios.get(`/api/resumes/${resumeId}`);
+        const resume = data?.data || data?.resume;
+        const list = resume?.workExperience || resume?.experience;
+        if (list?.length) {
+          reset({
+            workExperience: list.map(
+              (item: {
+                company?: string;
+                position?: string;
+                role?: string;
+                startDate?: string;
+                endDate?: string;
+                description?: string;
+              }) => ({
+                company: item.company || "",
+                position: item.position || item.role || "",
+                startDate: item.startDate || "",
+                endDate: item.endDate || "",
+                description: item.description || "",
+              })
+            ),
+          });
+        }
+      } catch (error) {
+        console.error(error);
       }
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    };
+    fetchResume();
+  }, [resumeId, reset]);
 
   const generateDescription = async (index: number) => {
     try {
-      const exp = watch(`experience.${index}`);
+      setAiIndex(index);
+      const exp = watch(`workExperience.${index}`);
+      const { data } = await axios.post(
+        "/api/ai/generate-experience-description",
+        {
+          jobRole: exp.position || "Software Engineer",
+          experienceLevel: "Mid-Level",
+          techStack: ["TypeScript", "React", "Next.js"],
+          yearsOfExperience: 3,
+        }
+      );
 
-      const { data: resumeData } = await axios.get(`/api/resumes/${resumeId}`);
-
-      const resume = resumeData.resume;
-
-      const { data } = await axios.post("/api/ai/generate-experience", {
-        jobRole: exp.role,
-        experienceLevel: resume.experienceLevel,
-      });
-
-      setValue(`experience.${index}.description`, data.description);
+      const desc =
+        data?.data?.experienceDescription ||
+        data?.data?.description ||
+        data?.description ||
+        "";
+      if (desc) {
+        setValue(`workExperience.${index}.description`, desc);
+      }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+    } finally {
+      setAiIndex(null);
     }
   };
 
   const onSubmit = async (values: FormValues) => {
     try {
       await axios.patch(`/api/resumes/${resumeId}`, {
-        experience: values.experience,
+        workExperience: values.workExperience,
       });
-
+      onNext();
       router.push(`/resume/${resumeId}/preview`);
     } catch (error) {
-      console.log(error);
+      console.error(error);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10 px-4">
-      <div className="max-w-6xl mx-auto">
-        {/* Progress */}
-
-        <div className="mb-8">
-          <div className="flex justify-between">
-            <span>Step 5 of 8</span>
-
-            <span>62%</span>
-          </div>
-
-          <div className="h-2 bg-slate-200 rounded-full mt-2">
-            <div className="h-full w-[62%] bg-violet-600 rounded-full" />
-          </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex flex-col gap-1">
+          <h2 className="font-headline text-2xl font-semibold text-on-surface">
+            5. Work Experience
+          </h2>
+          <p className="font-body text-sm text-on-surface-variant">
+            Detail your roles, timelines, and measurable engineering outcomes.
+          </p>
         </div>
 
-        <div className="bg-white p-8 rounded-3xl border shadow-sm">
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h1 className="text-3xl font-bold">Work Experience</h1>
+        <button
+          type="button"
+          onClick={() =>
+            append({
+              company: "",
+              position: "",
+              startDate: "",
+              endDate: "",
+              description: "",
+            })
+          }
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-surface border border-outline-variant text-on-surface font-label text-xs font-medium hover:border-primary"
+        >
+          <Plus className="w-4 h-4 text-primary" aria-hidden="true" />
+          <span>Add Experience</span>
+        </button>
+      </div>
 
-              <p className="text-slate-500 mt-2">
-                Showcase your professional experience.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                append({
-                  company: "",
-                  role: "",
-                  employmentType: "",
-                  startDate: "",
-                  endDate: "",
-                  currentlyWorking: false,
-                  description: "",
-                })
-              }
-              className="bg-violet-600 text-white px-4 py-3 rounded-xl flex items-center gap-2"
-            >
-              <Plus size={18} />
-              Add Experience
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-            {fields.map((field, index) => (
-              <div key={field.id} className="border rounded-2xl p-6 relative">
+      <div className="flex flex-col gap-6">
+        {fields.map((field, index) => (
+          <div
+            key={field.id}
+            className="p-4 rounded bg-surface border border-outline-variant grid grid-cols-1 md:grid-cols-2 gap-4"
+          >
+            <div className="md:col-span-2 flex items-center justify-between gap-2">
+              <span className="font-mono text-xs text-secondary">
+                Role #{index + 1}
+              </span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => generateDescription(index)}
+                  disabled={aiIndex === index}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container border border-primary/40 text-on-primary-container font-label text-xs font-medium hover:bg-primary hover:text-on-primary transition-colors duration-150 disabled:opacity-50"
+                >
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {aiIndex === index ? "Generating..." : "Generate Experience"}
+                  </span>
+                </button>
                 {fields.length > 1 && (
                   <button
                     type="button"
                     onClick={() => remove(index)}
-                    className="absolute top-4 right-4 text-red-500"
+                    className="inline-flex items-center gap-1 text-xs text-on-surface-variant hover:text-error"
                   >
-                    <Trash2 />
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
-
-                <div className="grid md:grid-cols-2 gap-4">
-                  <input
-                    {...register(`experience.${index}.company`)}
-                    placeholder="Company Name"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    {...register(`experience.${index}.role`)}
-                    placeholder="Job Title"
-                    className="border rounded-xl p-3"
-                  />
-
-                  <select
-                    {...register(`experience.${index}.employmentType`)}
-                    className="border rounded-xl p-3"
-                  >
-                    <option value="">Employment Type</option>
-                    <option>Full Time</option>
-                    <option>Internship</option>
-                    <option>Contract</option>
-                    <option>Freelance</option>
-                  </select>
-
-                  <input
-                    type="date"
-                    {...register(`experience.${index}.startDate`)}
-                    className="border rounded-xl p-3"
-                  />
-
-                  <input
-                    type="date"
-                    {...register(`experience.${index}.endDate`)}
-                    disabled={watch(`experience.${index}.currentlyWorking`)}
-                    className="border rounded-xl p-3"
-                  />
-                </div>
-
-                <div className="mt-4">
-                  <label className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      {...register(`experience.${index}.currentlyWorking`)}
-                    />
-                    Currently Working Here
-                  </label>
-                </div>
-
-                <div className="mt-6">
-                  <div className="flex justify-end mb-3">
-                    <button
-                      type="button"
-                      onClick={() => generateDescription(index)}
-                      className="bg-violet-100 text-violet-700 px-4 py-2 rounded-xl flex items-center gap-2"
-                    >
-                      <Sparkles size={18} />
-                      Generate Description
-                    </button>
-                  </div>
-
-                  <textarea
-                    rows={6}
-                    {...register(`experience.${index}.description`)}
-                    placeholder="Describe your responsibilities and achievements..."
-                    className="w-full border rounded-xl p-4"
-                  />
-                </div>
               </div>
-            ))}
-
-            <div className="flex justify-between">
-              <button
-                type="button"
-                onClick={onBack}
-                className="border px-5 py-3 rounded-xl flex items-center gap-2"
-              >
-                <ArrowLeft size={18} />
-                Back
-              </button>
-
-              <button
-                disabled={isSubmitting}
-                className="bg-violet-600 text-white px-6 py-3 rounded-xl flex items-center gap-2"
-              >
-                {isSubmitting ? "Saving..." : "Continue"}
-
-                <ArrowRight size={18} />
-              </button>
             </div>
-          </form>
-        </div>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                Company
+              </span>
+              <input
+                type="text"
+                placeholder="Linearity Cloud"
+                {...register(`workExperience.${index}.company`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                Position
+              </span>
+              <input
+                type="text"
+                placeholder="Senior Frontend Engineer"
+                {...register(`workExperience.${index}.position`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                Start date
+              </span>
+              <input
+                type="text"
+                placeholder="Jan 2023"
+                {...register(`workExperience.${index}.startDate`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-mono text-[13px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                End date
+              </span>
+              <input
+                type="text"
+                placeholder="Present"
+                {...register(`workExperience.${index}.endDate`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-mono text-[13px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+
+            <label className="md:col-span-2 flex flex-col gap-1.5">
+              <span className="font-label text-sm font-medium text-on-surface">
+                Description
+              </span>
+              <textarea
+                rows={4}
+                placeholder="Architected the multi-tenant workflow canvas in Next.js and TypeScript..."
+                {...register(`workExperience.${index}.description`)}
+                className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+          </div>
+        ))}
       </div>
-    </div>
+
+      <footer className="pt-4 border-t border-outline-variant flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-sm font-medium"
+        >
+          <ArrowLeft className="w-[18px] h-[18px]" aria-hidden="true" />
+          <span>Previous</span>
+        </button>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="inline-flex items-center gap-2 px-5 py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+        >
+          <span>{isSubmitting ? "Saving..." : "Finish & Preview"}</span>
+          <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+        </button>
+      </footer>
+    </form>
   );
 }

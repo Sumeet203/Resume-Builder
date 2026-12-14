@@ -1,10 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { ArrowRight, Lock, Mail, User } from "lucide-react";
+import {
+  Sparkles,
+  LogIn,
+  UserPlus,
+  User,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+} from "lucide-react";
 import { registerApi } from "@/apis/auth.api";
+import Auth3DStage from "@/components/Auth3DStage";
 
 type RegisterFormData = {
   name: string;
@@ -14,181 +26,230 @@ type RegisterFormData = {
 
 export default function RegisterPage() {
   const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
-    formState: {
-      errors,
-      isSubmitting,
-    },
+    formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>();
 
-  const onSubmit = async (
-    data: RegisterFormData
-  ) => {
+  const onSubmit = async (data: RegisterFormData) => {
     try {
+      setServerError(null);
       await registerApi(data);
-
       router.push("/auth/login");
-    } catch (error: any) {
-      alert(
-        error?.response?.data?.message ||
-          "Registration failed"
-      );
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      setServerError(err?.response?.data?.message || "Registration failed.");
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
-      {/* Left Section */}
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 p-12 text-white flex-col justify-between">
-        <div>
-          <h1 className="text-4xl font-bold">
-            AI Resume Builder
-          </h1>
+    <div className="relative h-dvh overflow-hidden bg-surface text-on-surface">
+      {/* Full-bleed 3D Resume & AI Background */}
+      <Auth3DStage />
 
-          <p className="mt-4 text-violet-100">
-            Create ATS-optimized resumes with AI.
-          </p>
-        </div>
-
-        <div>
-          <h2 className="text-3xl font-bold">
-            Build Your Professional Resume
-          </h2>
-
-          <p className="mt-4 text-violet-100">
-            Generate summaries, skills,
-            experiences and ATS reports instantly.
-          </p>
-        </div>
-      </div>
-
-      {/* Form */}
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-xl p-8">
-          <h2 className="text-3xl font-bold text-slate-800">
-            Create Account 🚀
-          </h2>
-
-          <p className="text-slate-500 mt-2">
-            Start building your resume.
-          </p>
-
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="mt-8 space-y-5"
+      <div className="relative z-10 h-full flex flex-col justify-between px-4 py-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
+        {/* Minimal Brand Header */}
+        <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-4 shrink-0">
+          <Link
+            href="/"
+            className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded"
           >
-            <div>
-              <label className="block mb-2 text-sm font-medium">
-                Full Name
-              </label>
+            <span className="w-8 h-8 rounded bg-primary-container border border-primary/40 flex items-center justify-center text-on-primary-container">
+              <Sparkles className="w-[18px] h-[18px]" aria-hidden="true" />
+            </span>
+            <span className="font-headline text-xl font-semibold text-on-surface">
+              ResuMind AI
+            </span>
+          </Link>
 
-              <div className="relative">
-                <User
-                  size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                />
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container/80 backdrop-blur-md border border-outline-variant">
+            <span className="w-2 h-2 rounded-full bg-secondary" aria-hidden="true" />
+            <span className="font-mono text-[13px] font-medium text-secondary">
+              AI Resume Studio
+            </span>
+          </div>
+        </header>
 
-                <input
-                  {...register("name", {
-                    required: "Name is required",
-                  })}
-                  placeholder="John Doe"
-                  className="w-full pl-11 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none"
-                />
-              </div>
-
-              {errors.name && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.name.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="block mb-2 text-sm font-medium">
-                Email
-              </label>
-
-              <div className="relative">
-                <Mail
-                  size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-
-                <input
-                  {...register("email", {
-                    required: "Email is required",
-                  })}
-                  placeholder="john@example.com"
-                  className="w-full pl-11 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none"
-                />
-              </div>
-
-              {errors.email && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="block mb-2 text-sm font-medium">
-                Password
-              </label>
-
-              <div className="relative">
-                <Lock
-                  size={18}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-
-                <input
-                  type="password"
-                  {...register("password", {
-                    required: "Password is required",
-                    minLength: {
-                      value: 6,
-                      message:
-                        "Minimum 6 characters required",
-                    },
-                  })}
-                  placeholder="********"
-                  className="w-full pl-11 pr-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-violet-500 outline-none"
-                />
-              </div>
-
-              {errors.password && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-
-            <button
-              disabled={isSubmitting}
-              className="w-full bg-violet-600 hover:bg-violet-700 text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2"
+        {/* Centered Glassmorphic Auth Form */}
+        <main className="flex-1 flex flex-col items-center justify-center min-h-0 py-2">
+          <div className="w-full max-w-md rounded-lg bg-surface-container/85 backdrop-blur-xl border border-outline-variant p-5 sm:p-6 flex flex-col gap-4 shadow-2xl">
+            {/* Mode Switcher Tabs */}
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="grid grid-cols-2 p-1 rounded bg-surface border border-outline-variant"
             >
-              {isSubmitting
-                ? "Creating Account..."
-                : "Create Account"}
+              <Link
+                href="/auth/login"
+                role="tab"
+                aria-selected="false"
+                className="inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-sm bg-transparent text-on-surface-variant hover:text-on-surface font-label text-sm font-medium transition-colors duration-150"
+              >
+                <LogIn className="w-4 h-4" aria-hidden="true" />
+                <span>Log In</span>
+              </Link>
+              <Link
+                href="/auth/register"
+                role="tab"
+                aria-selected="true"
+                className="inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-sm bg-primary text-on-primary font-label text-sm font-semibold transition-colors duration-150"
+              >
+                <UserPlus className="w-4 h-4" aria-hidden="true" />
+                <span>Create Account</span>
+              </Link>
+            </div>
 
-              <ArrowRight size={18} />
-            </button>
-          </form>
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-0.5">
+                <h1 className="font-headline text-2xl sm:text-[28px] sm:leading-[34px] font-semibold text-on-surface">
+                  Create your account
+                </h1>
+                <p className="font-body text-sm text-on-surface-variant">
+                  Start building ATS-ready resumes with Gemini AI.
+                </p>
+              </div>
 
-          <p className="mt-6 text-center text-slate-500">
-            Already have an account?
-            <Link
-              href="/auth/login"
-              className="ml-2 text-violet-600 font-semibold"
-            >
-              Login
-            </Link>
-          </p>
-        </div>
+              {serverError && (
+                <div
+                  role="alert"
+                  className="p-2.5 rounded bg-error/10 border border-error/40 text-error font-label text-xs font-medium"
+                >
+                  {serverError}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-sm font-medium text-on-surface">
+                    Full name
+                  </span>
+                  <div className="relative flex items-center">
+                    <User
+                      className="w-[18px] h-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Maya Lin"
+                      autoComplete="name"
+                      {...register("name", { required: "Full name is required" })}
+                      className="w-full pl-10 pr-3.5 py-2 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-150"
+                    />
+                  </div>
+                  {errors.name && (
+                    <span className="font-label text-xs text-error">
+                      {errors.name.message}
+                    </span>
+                  )}
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-sm font-medium text-on-surface">
+                    Email
+                  </span>
+                  <div className="relative flex items-center">
+                    <Mail
+                      className="w-[18px] h-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="email"
+                      placeholder="maya.lin@studio.dev"
+                      autoComplete="email"
+                      {...register("email", { required: "Email is required" })}
+                      className="w-full pl-10 pr-3.5 py-2 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-150"
+                    />
+                  </div>
+                  {errors.email && (
+                    <span className="font-label text-xs text-error">
+                      {errors.email.message}
+                    </span>
+                  )}
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-sm font-medium text-on-surface">
+                    Password
+                  </span>
+                  <div className="relative flex items-center">
+                    <Lock
+                      className="w-[18px] h-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Minimum 6 characters"
+                      autoComplete="new-password"
+                      {...register("password", {
+                        required: "Password is required",
+                        minLength: {
+                          value: 6,
+                          message: "Minimum 6 characters required",
+                        },
+                      })}
+                      className="w-full pl-10 pr-10 py-2 rounded bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-150"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-3 text-on-surface-variant hover:text-on-surface"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-[18px] h-[18px]" aria-hidden="true" />
+                      ) : (
+                        <Eye className="w-[18px] h-[18px]" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                  {errors.password ? (
+                    <span className="font-label text-xs text-error">
+                      {errors.password.message}
+                    </span>
+                  ) : (
+                    <span className="font-label text-xs text-on-surface-variant">
+                      Use at least 6 characters with a number or symbol
+                    </span>
+                  )}
+                </label>
+
+                <button
+                  disabled={isSubmitting}
+                  type="submit"
+                  className="w-full mt-0.5 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-sm font-semibold transition-colors duration-150 hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                >
+                  <span>{isSubmitting ? "Creating Account..." : "Create Account"}</span>
+                  <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+                </button>
+              </form>
+
+              <div className="pt-3 border-t border-outline-variant flex items-center justify-between gap-2">
+                <span className="font-body text-sm text-on-surface-variant">
+                  Already have an account?
+                </span>
+                <Link
+                  href="/auth/login"
+                  className="text-secondary font-label text-sm font-medium hover:underline"
+                >
+                  Log in
+                </Link>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <footer className="w-full max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center shrink-0">
+          <span className="font-label text-xs font-medium text-on-surface-variant">
+            Powered by Google Gemini AI · ATS-Ready Resume Builder
+          </span>
+          {/* <span className="font-mono text-xs font-medium text-on-surface-variant">
+            JWT · HTTP-Only Cookies
+          </span> */}
+        </footer>
       </div>
     </div>
   );

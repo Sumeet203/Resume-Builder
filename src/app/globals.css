@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: #080B14;
+  --color-surface-container: #101625;
+  --color-surface-container-high: #151B2A;
+  --color-surface-container-highest: #2A3040;
+  --color-on-surface: #F8FAFC;
+  --color-on-surface-variant: #94A3B8;
+
+  --color-primary: #8B5CF6;
+  --color-on-primary: #080B14;
+  --color-primary-container: #23005C;
+  --color-on-primary-container: #E9DDFF;
+
+  --color-secondary: #38BDF8;
+  --color-on-secondary: #001E2C;
+  --color-secondary-container: #00354A;
+  --color-on-secondary-container: #C4E7FF;
+
+  --color-outline: #414657;
+  --color-outline-variant: #2A3040;
+
+  --color-success: #10B981;
+  --color-on-success: #002113;
+  --color-warning: #F59E0B;
+  --color-on-warning: #2A1700;
+  --color-error: #EF4444;
+  --color-on-error: #410004;
+
+  --color-paper: #FFFFFF;
+  --color-on-paper: #0F172A;
+
+  --color-background: #080B14;
+  --color-foreground: #F8FAFC;
+
+  --font-display: var(--font-exo-2), sans-serif;
+  --font-headline: var(--font-exo-2), sans-serif;
+  --font-title: var(--font-commissioner), sans-serif;
+  --font-body: var(--font-commissioner), sans-serif;
+  --font-label: var(--font-commissioner), sans-serif;
+  --font-mono: var(--font-chivo-mono), monospace;
+  --font-sans: var(--font-commissioner), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #080B14;
+    color: #F8FAFC;
+    font-family: var(--font-commissioner), sans-serif;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #a4-resume-sheet {
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
 }
