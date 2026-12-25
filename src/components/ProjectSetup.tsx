@@ -1,12 +1,17 @@
 "use client";
 
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { ArrowLeft, ArrowRight, Plus, Trash2, Sparkles } from "lucide-react";
+import { generateProjectDescriptionApi, improveContentApi } from "@/apis/ai.api";
+import { updateResumeApi } from "@/apis/resume.api";
+import { IResume } from "@/types/resume.types";
 
 interface Props {
   resumeId: string;
+  initialResume: Partial<IResume>;
+  onSaved: (updated: Partial<IResume>) => void;
+  onSaveStateChange: (state: "idle" | "saving" | "saved" | "error") => void;
   onNext: () => void;
   onBack: () => void;
 }
@@ -23,20 +28,19 @@ interface FormValues {
   projects: Project[];
 }
 
-export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
+export default function ProjectsStep({
+  resumeId,
+  initialResume,
+  onSaved,
+  onSaveStateChange,
+  onNext,
+  onBack,
+}: Props) {
   const [aiIndex, setAiIndex] = useState<number | null>(null);
 
-  const {
-    register,
-    control,
-    reset,
-    watch,
-    setValue,
-    handleSubmit,
-    formState: { isSubmitting },
-  } = useForm<FormValues>({
-    defaultValues: {
-      projects: [
+  const mapProjects = (list?: IResume["projects"]): Project[] => {
+    if (!list?.length) {
+      return [
         {
           title: "",
           techStack: "",
@@ -44,7 +48,28 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
           githubUrl: "",
           liveUrl: "",
         },
-      ],
+      ];
+    }
+    return list.map((p) => ({
+      title: p.title || "",
+      description: p.description || "",
+      githubUrl: p.githubUrl || "",
+      liveUrl: p.liveUrl || "",
+      techStack: Array.isArray(p.techStack) ? p.techStack.join(", ") : "",
+    }));
+  };
+
+  const {
+    register,
+    control,
+    reset,
+    getValues,
+    setValue,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<FormValues>({
+    defaultValues: {
+      projects: mapProjects(initialResume.projects),
     },
   });
 
@@ -54,59 +79,42 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
   });
 
   useEffect(() => {
-    if (!resumeId) return;
-    const fetchResume = async () => {
-      try {
-        const { data } = await axios.get(`/api/resumes/${resumeId}`);
-        const resume = data?.data || data?.resume;
-        if (resume?.projects?.length) {
-          reset({
-            projects: resume.projects.map(
-              (project: {
-                title?: string;
-                techStack?: string[] | string;
-                description?: string;
-                githubUrl?: string;
-                liveUrl?: string;
-              }) => ({
-                title: project.title || "",
-                description: project.description || "",
-                githubUrl: project.githubUrl || "",
-                liveUrl: project.liveUrl || "",
-                techStack: Array.isArray(project.techStack)
-                  ? project.techStack.join(", ")
-                  : project.techStack || "",
-              })
-            ),
-          });
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    fetchResume();
-  }, [resumeId, reset]);
+    reset({ projects: mapProjects(initialResume.projects) });
+  }, [initialResume._id, reset]);
 
-  const generateDescription = async (index: number) => {
+  const generateOrImproveDescription = async (index: number) => {
     try {
       setAiIndex(index);
-      const project = watch(`projects.${index}`);
-      const stack = project.techStack
-        ? project.techStack.split(",").map((t) => t.trim()).filter(Boolean)
-        : ["TypeScript", "React", "Next.js"];
+      const project = getValues(`projects.${index}`);
+      if (project.description && project.description.trim().length > 15) {
+        const res = await improveContentApi({ content: project.description });
+        if (res?.data?.improvedContent) {
+          setValue(`projects.${index}.description`, res.data.improvedContent);
+        }
+      } else {
+        const stack = project.techStack
+          ? project.techStack
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean)
+          : initialResume.skills?.slice(0, 4) || ["TypeScript", "React"];
 
-      const { data } = await axios.post("/api/ai/generate-project-description", {
-        jobTitle: project.title || "Full-Stack Developer",
-        experienceLevel: "Mid-Level",
-        techStack: stack,
-      });
+        const res = await generateProjectDescriptionApi({
+          jobTitle:
+            initialResume.jobTitle ||
+            initialResume.title ||
+            "Software Developer",
+          projectTitle: project.title || undefined,
+          experienceLevel: initialResume.experienceLevel || "Mid Level",
+          techStack: stack,
+        });
 
-      const desc =
-        data?.data?.projectDescription ||
-        data?.data?.description ||
-        "";
-      if (desc) {
-        setValue(`projects.${index}.description`, desc);
+        if (res?.data?.projectDescription) {
+          setValue(
+            `projects.${index}.description`,
+            res.data.projectDescription
+          );
+        }
       }
     } catch (error) {
       console.error(error);
@@ -117,32 +125,37 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
 
   const onSubmit = async (values: FormValues) => {
     try {
-      const formattedProjects = values.projects.map((project) => ({
-        ...project,
-        techStack: project.techStack
-          .split(",")
-          .map((tech) => tech.trim())
-          .filter(Boolean),
-      }));
+      onSaveStateChange("saving");
+      const formattedProjects = values.projects
+        .filter((p) => p.title.trim() || p.description.trim())
+        .map((project) => ({
+          ...project,
+          techStack: project.techStack
+            .split(",")
+            .map((tech) => tech.trim())
+            .filter(Boolean),
+        }));
 
-      await axios.patch(`/api/resumes/${resumeId}`, {
+      const res = await updateResumeApi(resumeId, {
         projects: formattedProjects,
       });
+      if (res?.data) onSaved(res.data);
+      onSaveStateChange("saved");
       onNext();
-    } catch (error) {
-      console.error(error);
+    } catch {
+      onSaveStateChange("error");
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex flex-col gap-1">
           <h2 className="font-headline text-2xl font-semibold text-on-surface">
             4. Projects
           </h2>
           <p className="font-body text-sm text-on-surface-variant">
-            Highlight personal or open-source builds with stack and links.
+            Showcase personal, academic, or open-source builds with links.
           </p>
         </div>
 
@@ -164,7 +177,7 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
         </button>
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         {fields.map((field, index) => (
           <div
             key={field.id}
@@ -174,23 +187,24 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
               <span className="font-mono text-xs text-secondary">
                 Project #{index + 1}
               </span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => generateDescription(index)}
+                  onClick={() => generateOrImproveDescription(index)}
                   disabled={aiIndex === index}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container border border-primary/40 text-on-primary-container font-label text-xs font-medium hover:bg-primary hover:text-on-primary transition-colors duration-150 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container border border-primary/40 text-on-primary-container font-label text-xs font-medium hover:bg-primary hover:text-on-primary transition-colors disabled:opacity-50"
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
-                    {aiIndex === index ? "Generating..." : "Generate Description"}
+                    {aiIndex === index ? "Working..." : "AI Generate / Improve"}
                   </span>
                 </button>
                 {fields.length > 1 && (
                   <button
                     type="button"
                     onClick={() => remove(index)}
-                    className="inline-flex items-center gap-1 text-xs text-on-surface-variant hover:text-error"
+                    aria-label="Remove project"
+                    className="p-1.5 text-on-surface-variant hover:text-error"
                   >
                     <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -200,11 +214,11 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
 
             <label className="md:col-span-2 flex flex-col gap-1.5">
               <span className="font-label text-sm font-medium text-on-surface">
-                Project title
+                Project Name
               </span>
               <input
                 type="text"
-                placeholder="VectorDiff — Visual AST Code Reviewer"
+                placeholder="ResuMind AI — Intelligent Resume Platform"
                 {...register(`projects.${index}.title`)}
                 className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
               />
@@ -212,7 +226,7 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
 
             <label className="md:col-span-2 flex flex-col gap-1.5">
               <span className="font-label text-sm font-medium text-on-surface">
-                Technology stack
+                Technologies Used (comma-separated)
               </span>
               <input
                 type="text"
@@ -224,7 +238,7 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
 
             <label className="flex flex-col gap-1.5">
               <span className="font-label text-sm font-medium text-on-surface">
-                GitHub URL
+                GitHub Link
               </span>
               <input
                 type="url"
@@ -236,7 +250,7 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
 
             <label className="flex flex-col gap-1.5">
               <span className="font-label text-sm font-medium text-on-surface">
-                Live project URL
+                Live Project Link
               </span>
               <input
                 type="url"
@@ -248,11 +262,11 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
 
             <label className="md:col-span-2 flex flex-col gap-1.5">
               <span className="font-label text-sm font-medium text-on-surface">
-                Project description
+                Description
               </span>
               <textarea
                 rows={3}
-                placeholder="Built a browser-based AST diffing engine..."
+                placeholder="Describe what you built, your architecture decisions, and measurable results..."
                 {...register(`projects.${index}.description`)}
                 className="w-full px-3.5 py-2.5 rounded bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant/60 font-body text-sm focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
               />
@@ -265,18 +279,20 @@ export default function ProjectsStep({ resumeId, onNext, onBack }: Props) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-sm font-medium"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-sm font-medium"
         >
-          <ArrowLeft className="w-[18px] h-[18px]" aria-hidden="true" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Previous</span>
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 px-5 py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90 disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90 disabled:opacity-50"
         >
-          <span>{isSubmitting ? "Saving..." : "Next: Work Experience"}</span>
-          <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
+          <span>
+            {isSubmitting ? "Saving..." : "Save & Next: Work Experience"}
+          </span>
+          <ArrowRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </footer>
     </form>

@@ -67,9 +67,24 @@
 }
 
 @media print {
-  body {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body,
+  body > div,
+  main,
+  section {
     background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
     color: #0F172A !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 
   .no-print {
@@ -78,9 +93,19 @@
 
   #a4-resume-sheet {
     box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
     margin: 0 !important;
     max-width: 100% !important;
     width: 100% !important;
-    padding: 0 !important;
+    padding: 14mm 16mm !important;
+  }
+
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
   }
 }

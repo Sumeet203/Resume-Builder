@@ -2,33 +2,44 @@ import { getCurrentUser } from "@/lib/getCurrentUser";
 import { connectDB } from "@/lib/mongodb";
 import ResumeModel from "@/models/Resume.model";
 import { ApiResponse } from "@/types/api.types";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
+  try {
+    let userId: string;
     try {
-        await connectDB();
-        const userId = await getCurrentUser();
-        const resumes = await ResumeModel.find({
-            user_id: userId
-        });
-        if (!resumes) {
-            return NextResponse.json<ApiResponse>({
-                success: false,
-                message: "No resume found."
-            }, { status: 404 })
-        };
-        return NextResponse.json<ApiResponse>({
-            success: true,
-            message: "Resume get successfully",
-            data: {
-                resumes
-            }
-        }, { status: 200 });
-    } catch (error) {
-        console.log("error on getting reumses --> ", error);
-        return NextResponse.json<ApiResponse>({
-            success: false,
-            message: "Error in gett all resumes"
-        }, { status: 500 })
+      userId = await getCurrentUser();
+    } catch {
+      return NextResponse.json<ApiResponse>(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
     }
+
+    await connectDB();
+
+    const resumes = await ResumeModel.find({
+      user_id: userId,
+    }).sort({ updatedAt: -1 });
+
+    return NextResponse.json<ApiResponse>(
+      {
+        success: true,
+        message: "Resumes fetched successfully",
+        data: {
+          resumes,
+        },
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Error getting resumes:", error);
+    return NextResponse.json<ApiResponse>(
+      {
+        success: false,
+        message: "Error fetching resumes",
+      },
+      { status: 500 }
+    );
+  }
 }

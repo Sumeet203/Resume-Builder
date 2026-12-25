@@ -1,106 +1,62 @@
-import { generateAiContent } from "@/lib/gemini";
-import { ApiResponse } from "@/types/api.types";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { getCurrentUser } from "@/lib/getCurrentUser";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { analyzeResumeWithATS } from "@/lib/ai-service";
+import { ApiResponse } from "@/types/api.types";
+
+const Schema = z.object({
+  resumeText: z.string().min(20),
+  targetJobRole: z.string().optional().default("Software Engineer"),
+  jobDescription: z.string().optional(),
+});
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    let userId: string;
+    try {
+      userId = await getCurrentUser();
+    } catch {
+      return NextResponse.json<ApiResponse>(
+        { success: false, message: "Unauthorized" },
+        { status: 401 }
+      );
+    }
 
-    const { resumeText } = body;
-
-    if (!resumeText)
+    const rl = checkRateLimit(`ai:${userId}`);
+    if (!rl.allowed) {
       return NextResponse.json<ApiResponse>(
         {
           success: false,
-          message: "Missing fields",
+          message: `Rate limit exceeded. Try again in ${rl.retryAfterSeconds}s.`,
         },
+        { status: 429 }
+      );
+    }
+
+    const body = await req.json();
+    const parsed = Schema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json<ApiResponse>(
+        { success: false, message: "Missing or invalid resumeText" },
         { status: 400 }
       );
+    }
 
-    const prompt = `
-      You are an expert ATS (Applicant Tracking System) evaluator, technical recruiter, and resume reviewer.
-      
-      Analyze the resume content below and provide an ATS assessment.
-      
-      Resume Content:
-      ${resumeText}
-      
-      Rules:
-      
-      1. Evaluate the resume based on:
-         - ATS keyword optimization
-         - Professional summary quality
-         - Work experience quality
-         - Skills relevance
-         - Project descriptions
-         - Readability and clarity
-         - Action-oriented language
-         - Overall resume effectiveness
-      
-      2. Assign an ATS score between 0 and 100.
-      
-      3. Provide:
-         - Overall ATS score
-         - Strengths
-         - Areas for improvement
-         - ATS optimization recommendations
-      
-      4. Be realistic and objective.
-      5. Do not inflate scores unnecessarily.
-      6. If important sections are missing, deduct points accordingly.
-      7. Recommendations should be actionable and ATS-focused.
-      8. Return ONLY valid JSON.
-      9. Do not include markdown, code blocks, explanations, or additional text.
-      
-      Required JSON Format:
-      
-      {
-        "atsScore": 85,
-        "summary": "Brief overall assessment of the resume.",
-        "strengths": [
-          "Strong technical keyword coverage",
-          "Well-structured experience section",
-          "Relevant project descriptions"
-        ],
-        "improvements": [
-          "Add more measurable achievements",
-          "Include additional industry-specific keywords",
-          "Strengthen professional summary"
-        ],
-        "recommendations": [
-          "Quantify accomplishments with metrics where possible",
-          "Align keywords more closely with target job descriptions",
-          "Expand project impact descriptions"
-        ]
-      }
-      
-      Output:
-      Return ONLY the JSON object.
-      `;
-
-    const result = await generateAiContent(prompt);
-
-    const AtsScore = result;
+    const analysis = await analyzeResumeWithATS(parsed.data);
 
     return NextResponse.json<ApiResponse>(
       {
         success: true,
-        message: "AtsScore created",
-        data: {
-          AtsScore,
-        },
+        message: "ATS analysis completed",
+        data: analysis,
       },
-      {
-        status: 201,
-      }
+      { status: 201 }
     );
   } catch (error) {
-    console.log("error in AtsScore api", error);
+    console.error("Error in ats-score:", error);
     return NextResponse.json<ApiResponse>(
-      {
-        success: false,
-        message: "Something went wrong",
-      },
+      { success: false, message: "Failed to analyze resume" },
       { status: 500 }
     );
   }

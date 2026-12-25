@@ -1,29 +1,45 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { verifyToken } from "@/lib/jwt";
 
 const AUTH_ROUTES = ["/auth/login", "/auth/register"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get("token")?.value;
+  let isAuthenticated = false;
 
-  // Protected: /resume/[resumeId] and all nested builder/preview/ai-tools routes
-  // Note: /resume itself (the dashboard) is intentionally public.
+  if (token) {
+    try {
+      verifyToken(token);
+      isAuthenticated = true;
+    } catch {
+      // A stale or invalid cookie should not block login or registration.
+    }
+  }
+
+  // Protected: /resume/overview, /resume/my-resumes, /resume/create, /resume/ai-tools, /resume/[resumeId]*
+  // Note: /resume itself is public (shows guest overview if unauthenticated, full dashboard if authenticated).
   const isProtectedResumeRoute =
     pathname.startsWith("/resume/") && pathname !== "/resume/";
 
-  if (isProtectedResumeRoute && !token) {
+  if (isProtectedResumeRoute && !isAuthenticated) {
     const loginUrl = new URL("/auth/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
+    const response = NextResponse.redirect(loginUrl);
+    if (token) response.cookies.set("token", "", { httpOnly: true, path: "/", maxAge: 0 });
+    return response;
   }
 
-  // If already logged in, redirect away from /auth/login and /auth/register to /resume
-  if (AUTH_ROUTES.includes(pathname) && token) {
+  if (AUTH_ROUTES.includes(pathname) && isAuthenticated) {
     return NextResponse.redirect(new URL("/resume", request.url));
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (token && !isAuthenticated) {
+    response.cookies.set("token", "", { httpOnly: true, path: "/", maxAge: 0 });
+  }
+  return response;
 }
 
 export const config = {

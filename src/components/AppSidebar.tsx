@@ -13,28 +13,31 @@ import {
   UserPlus,
   Menu,
   X,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
 } from "lucide-react";
 import { AuthUser, getMeApi, logoutApi } from "@/apis/auth.api";
 
+const SIDEBAR_COLLAPSED_KEY = "resumind-sidebar-collapsed";
+
 interface AppSidebarProps {
-  activeSection?: "overview" | "resumes" | "editor" | "ai-tools";
-  resumeId?: string;
-  onCreateNew?: () => void;
+  activeSection?: "overview" | "resumes" | "create" | "ai-tools";
   user?: AuthUser | null;
   onLogout?: () => void;
 }
 
 export default function AppSidebar({
   activeSection,
-  resumeId,
-  onCreateNew,
   user: controlledUser,
   onLogout,
 }: AppSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [fetchedUser, setFetchedUser] = useState<AuthUser | null>(null);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
 
   const isControlled = controlledUser !== undefined;
   const user = isControlled ? controlledUser : fetchedUser;
@@ -54,13 +57,29 @@ export default function AppSidebar({
     };
   }, [isControlled]);
 
+  useEffect(() => {
+    setCollapsed(window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true");
+  }, []);
+
+  const toggleCollapsed = () => {
+    setCollapsed((current) => {
+      const next = !current;
+      window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      return next;
+    });
+  };
+
   const current =
     activeSection ||
     (pathname.includes("/ai-tools")
       ? "ai-tools"
-      : pathname.match(/^\/resume\/[^/]+/)
-        ? "editor"
-        : "overview");
+      : pathname.includes("/my-resumes")
+        ? "resumes"
+        : pathname.includes("/create") ||
+          (pathname.match(/^\/resume\/[^/]+/) &&
+            !pathname.includes("/overview"))
+          ? "create"
+          : "overview");
 
   const handleLogout = async () => {
     try {
@@ -78,16 +97,16 @@ export default function AppSidebar({
 
   const navLinkClass = (isActive: boolean) =>
     isActive
-      ? "flex items-center gap-2 px-3 py-2 rounded bg-primary-container text-on-primary-container font-label text-sm font-medium"
-      : "flex items-center gap-2 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-sm font-medium transition-colors duration-150";
+      ? `flex items-center ${collapsed ? "justify-center px-2" : "gap-2.5 px-3"} py-2 rounded bg-primary-container text-on-primary-container font-label text-sm font-medium`
+      : `flex items-center ${collapsed ? "justify-center px-2" : "gap-2.5 px-3"} py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-sm font-medium transition-colors duration-150`;
 
   const initials = user?.name
     ? user.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase()
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase()
     : "AI";
 
   return (
@@ -116,86 +135,81 @@ export default function AppSidebar({
         </button>
       </header>
 
-      {/* Persistent Left Sidebar */}
+      {/* Persistent Collapsible Left Sidebar */}
       <aside
-        className={`${
-          mobileOpen ? "flex" : "hidden"
-        } lg:flex lg:w-60 lg:shrink-0 lg:min-h-screen bg-surface-container border-b lg:border-b-0 lg:border-r border-outline-variant p-4 flex-col justify-between gap-6 no-print`}
+        className={`${mobileOpen ? "flex" : "hidden"
+          } lg:flex ${collapsed ? "lg:w-[72px]" : "lg:w-60"
+          } lg:shrink-0 lg:min-h-screen lg:sticky lg:top-0 lg:h-screen bg-surface-container border-b lg:border-b-0 lg:border-r border-outline-variant p-3.5 flex-col justify-between gap-6 transition-all duration-200 no-print`}
       >
         <div className="flex flex-col gap-6">
-          <Link
-            href="/"
-            className="hidden lg:flex items-center gap-2 px-2 pt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded"
-          >
-            <span className="w-8 h-8 rounded bg-primary-container border border-primary/40 flex items-center justify-center text-on-primary-container">
-              <Sparkles className="w-[18px] h-[18px]" aria-hidden="true" />
-            </span>
-            <span className="font-headline text-xl font-semibold text-on-surface tracking-tight">
-              ResuMind AI
-            </span>
-          </Link>
+          <div className="hidden lg:flex items-center justify-between gap-2 px-1 pt-1">
+            <Link
+              href="/"
+              className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded overflow-hidden"
+            >
+              <span className="w-8 h-8 rounded bg-primary-container border border-primary/40 flex items-center justify-center text-on-primary-container shrink-0">
+                <Sparkles className="w-[18px] h-[18px]" aria-hidden="true" />
+              </span>
+              {!collapsed && (
+                <span className="font-headline text-lg font-semibold text-on-surface tracking-tight truncate">
+                  ResuMind AI
+                </span>
+              )}
+            </Link>
+
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="w-7 h-7 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center shrink-0"
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
 
           <nav aria-label="Workspace navigation" className="flex flex-col gap-1">
             <Link
-              href="/resume"
+              href={user ? "/resume/overview" : "/resume"}
+              title="Overview"
               className={navLinkClass(current === "overview")}
               onClick={() => setMobileOpen(false)}
             >
-              <LayoutDashboard className="w-[18px] h-[18px]" aria-hidden="true" />
-              <span>Overview</span>
+              <LayoutDashboard className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+              {!collapsed && <span>Overview</span>}
             </Link>
 
             <Link
-              href="/resume"
+              href="/resume/my-resumes"
+              title="My Resumes"
               className={navLinkClass(current === "resumes")}
               onClick={() => setMobileOpen(false)}
             >
-              <FolderOpen className="w-[18px] h-[18px]" aria-hidden="true" />
-              <span>My Resumes</span>
+              <FolderOpen className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+              {!collapsed && <span>My Resumes</span>}
             </Link>
 
-            {onCreateNew ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onCreateNew();
-                }}
-                className={`${navLinkClass(current === "editor")} text-left w-full`}
-              >
-                <PlusCircle className="w-[18px] h-[18px]" aria-hidden="true" />
-                <span>Create Resume</span>
-              </button>
-            ) : (
-              <Link
-                href={
-                  user
-                    ? resumeId
-                      ? `/resume/${resumeId}`
-                      : "/resume"
-                    : "/auth/login"
-                }
-                className={navLinkClass(current === "editor")}
-                onClick={() => setMobileOpen(false)}
-              >
-                <PlusCircle className="w-[18px] h-[18px]" aria-hidden="true" />
-                <span>{resumeId ? "Resume Editor" : "Create Resume"}</span>
-              </Link>
-            )}
+            <Link
+              href="/resume/create"
+              title="Create Resume"
+              className={navLinkClass(current === "create")}
+              onClick={() => setMobileOpen(false)}
+            >
+              <PlusCircle className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+              {!collapsed && <span>Create Resume</span>}
+            </Link>
 
             <Link
-              href={
-                user && resumeId
-                  ? `/resume/${resumeId}/ai-tools`
-                  : user
-                    ? "/resume"
-                    : "/auth/login"
-              }
+              href="/resume/ai-tools"
+              title="AI Tools"
               className={navLinkClass(current === "ai-tools")}
               onClick={() => setMobileOpen(false)}
             >
-              <Sparkles className="w-[18px] h-[18px]" aria-hidden="true" />
-              <span>AI Tools</span>
+              <Sparkles className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+              {!collapsed && <span>AI Tools</span>}
             </Link>
           </nav>
         </div>
@@ -203,50 +217,139 @@ export default function AppSidebar({
         <div className="pt-4 border-t border-outline-variant flex flex-col gap-2">
           {user ? (
             <>
-              <div className="flex items-center gap-2 px-2">
+              <div
+                className={`flex items-center ${collapsed ? "justify-center" : "gap-2 px-1.5"
+                  }`}
+              >
                 <div className="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-xs font-semibold shrink-0">
                   {initials}
                 </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="font-label text-sm font-medium text-on-surface truncate">
-                    {user.name}
-                  </span>
-                  <span className="font-label text-xs text-on-surface-variant truncate">
-                    {user.email}
-                  </span>
-                </div>
+                {!collapsed && (
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-label text-sm font-medium text-on-surface truncate">
+                      {user.name}
+                    </span>
+                    <span className="font-label text-xs text-on-surface-variant truncate">
+                      {user.email}
+                    </span>
+                  </div>
+                )}
               </div>
+
               <button
                 type="button"
-                onClick={handleLogout}
-                className="flex items-center gap-2 px-3 py-2 rounded text-on-surface-variant hover:text-error hover:bg-surface-container-high font-label text-sm font-medium transition-colors duration-150"
+                title="Settings"
+                onClick={() => setShowSettingsModal(true)}
+                className={`flex items-center ${collapsed ? "justify-center px-2" : "gap-2.5 px-3"
+                  } py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-sm font-medium transition-colors duration-150`}
               >
-                <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
-                <span>Logout</span>
+                <Settings className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span>Settings</span>}
+              </button>
+
+              <button
+                type="button"
+                title="Logout"
+                onClick={handleLogout}
+                className={`flex items-center ${collapsed ? "justify-center px-2" : "gap-2.5 px-3"
+                  } py-2 rounded text-on-surface-variant hover:text-error hover:bg-surface-container-high font-label text-sm font-medium transition-colors duration-150`}
+              >
+                <LogOut className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span>Logout</span>}
               </button>
             </>
           ) : (
             <div className="flex flex-col gap-1.5">
               <Link
                 href="/auth/login"
+                title="Login"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90 transition-colors duration-150"
+                className={`flex items-center ${collapsed ? "justify-center px-2" : "gap-2 px-3"
+                  } py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90 transition-colors duration-150`}
               >
-                <LogIn className="w-[18px] h-[18px]" aria-hidden="true" />
-                <span>Login</span>
+                <LogIn className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span>Login</span>}
               </Link>
               <Link
                 href="/auth/register"
+                title="Register"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 rounded bg-surface border border-outline-variant text-on-surface hover:border-outline font-label text-sm font-medium transition-colors duration-150"
+                className={`flex items-center ${collapsed ? "justify-center px-2" : "gap-2 px-3"
+                  } py-2 rounded bg-surface border border-outline-variant text-on-surface hover:border-outline font-label text-sm font-medium transition-colors duration-150`}
               >
-                <UserPlus className="w-[18px] h-[18px]" aria-hidden="true" />
-                <span>Register</span>
+                <UserPlus className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
+                {!collapsed && <span>Register</span>}
               </Link>
             </div>
           )}
         </div>
       </aside>
+
+      {/* Account Settings Modal */}
+      {showSettingsModal && user && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="account-settings-title"
+          className="fixed inset-0 bg-surface/80 backdrop-blur-sm flex items-center justify-center px-4 z-50 no-print"
+        >
+          <div className="w-full max-w-md rounded-lg bg-surface-container border border-outline-variant p-6 shadow-2xl flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <h2
+                id="account-settings-title"
+                className="font-headline text-xl font-semibold text-on-surface"
+              >
+                Account Settings
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowSettingsModal(false)}
+                aria-label="Close settings"
+                className="w-8 h-8 rounded bg-surface border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-3 p-4 rounded bg-surface border border-outline-variant">
+              <div className="flex flex-col gap-0.5">
+                <span className="font-label text-xs text-on-surface-variant">
+                  Full Name
+                </span>
+                <span className="font-body text-sm text-on-surface font-medium">
+                  {user.name}
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="font-label text-xs text-on-surface-variant">
+                  Email Address
+                </span>
+                <span className="font-body text-sm text-on-surface font-medium">
+                  {user.email}
+                </span>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <span className="font-label text-xs text-on-surface-variant">
+                  Session Security
+                </span>
+                <span className="font-mono text-xs text-secondary">
+                  HTTP-Only JWT Cookie · Active
+                </span>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowSettingsModal(false)}
+                className="px-4 py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
