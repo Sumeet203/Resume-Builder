@@ -113,6 +113,9 @@ export async function POST(req: NextRequest) {
       }
       await ownedResume.save();
 
+      savedAnalysis.resumeUpdatedAt = ownedResume.updatedAt;
+      await savedAnalysis.save();
+
       return NextResponse.json<ApiResponse>(
         {
           success: true,

@@ -56,6 +56,37 @@
   }
 }
 
+/* Apply the saved sidebar width before React hydrates to avoid an expanded flash. */
+html[data-sidebar-collapsed="true"] .app-sidebar {
+  width: 72px !important;
+}
+
+html[data-sidebar-collapsed="true"] .app-sidebar [data-sidebar-expanded-only] {
+  display: none !important;
+}
+
+html[data-sidebar-collapsed="true"] .app-sidebar nav a,
+html[data-sidebar-collapsed="true"] .app-sidebar .sidebar-action {
+  justify-content: center;
+  gap: 0;
+  padding-left: 0.5rem !important;
+  padding-right: 0.5rem !important;
+}
+
+html[data-sidebar-collapsed="true"] .app-sidebar .sidebar-user {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Recharts adds a focusable SVG for keyboard navigation. Remove its browser focus ring. */
+.recharts-wrapper:focus,
+.recharts-wrapper:focus-visible,
+.recharts-surface:focus,
+.recharts-surface:focus-visible {
+  outline: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,
@@ -69,7 +100,7 @@
 @media print {
   @page {
     size: A4;
-    margin: 0;
+    margin: 14mm 16mm;
   }
 
   html,
@@ -100,7 +131,7 @@
     margin: 0 !important;
     max-width: 100% !important;
     width: 100% !important;
-    padding: 14mm 16mm !important;
+    padding: 0 !important;
   }
 
   h2,

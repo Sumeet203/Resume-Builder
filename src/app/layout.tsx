@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Exo_2, Commissioner, Chivo_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -29,10 +30,14 @@ export const metadata: Metadata = {
     "Create professional, ATS-friendly resumes powered by Google Gemini AI. Write better, present smarter, and move closer to your next opportunity.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const cookieStore = await cookies();
+  const sidebarCollapsed = cookieStore.get("sidebar-collapsed")?.value === "true";
+
   return (
     <html
       lang="en"
+      data-sidebar-collapsed={String(sidebarCollapsed)}
       className={`${exo2.variable} ${commissioner.variable} ${chivoMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-surface text-on-surface font-body selection:bg-primary selection:text-on-primary">

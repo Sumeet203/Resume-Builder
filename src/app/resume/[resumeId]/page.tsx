@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -42,6 +49,8 @@ export default function ResumeBuilderPage() {
   const [resume, setResume] = useState<Partial<IResume> | null>(null);
   const [loading, setLoading] = useState(true);
   const [showLivePreview, setShowLivePreview] = useState(true);
+  const [editorPaneHeight, setEditorPaneHeight] = useState(0);
+  const editorPaneRef = useRef<HTMLElement | null>(null);
   const [saveState, setSaveState] = useState<
     "idle" | "saving" | "saved" | "error"
   >("idle");
@@ -69,6 +78,20 @@ export default function ResumeBuilderPage() {
       active = false;
     };
   }, [resumeId]);
+
+  useLayoutEffect(() => {
+    const editorPane = editorPaneRef.current;
+    if (!editorPane || !showLivePreview || step === 6) return;
+
+    const updateHeight = () => {
+      setEditorPaneHeight(editorPane.getBoundingClientRect().height);
+    };
+
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(editorPane);
+    return () => observer.disconnect();
+  }, [showLivePreview, step, loading]);
 
   const handleSaved = useCallback((updated: Partial<IResume>) => {
     setResume(updated);
@@ -127,10 +150,10 @@ export default function ResumeBuilderPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
+    <div className="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col lg:flex-row bg-surface text-on-surface">
       <AppSidebar activeSection="create" />
 
-      <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
+      <main className="flex-1 lg:min-h-0 lg:overflow-y-auto p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
         {/* Top Bar */}
         <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-outline-variant no-print">
           <div className="flex flex-col gap-1">
@@ -253,6 +276,7 @@ export default function ResumeBuilderPage() {
           >
             {/* Active Form Step */}
             <section
+              ref={editorPaneRef}
               className={`${
                 showLivePreview && step !== 6 ? "xl:col-span-7" : ""
               } ${step === 6 ? "p-0 sm:p-6" : "p-6 no-print"} rounded-md bg-surface-container border border-outline-variant print:border-0 print:bg-transparent print:p-0`}
@@ -399,7 +423,10 @@ export default function ResumeBuilderPage() {
 
             {/* Live Preview Side Panel */}
             {showLivePreview && step !== 6 && (
-              <aside className="xl:col-span-5 sticky top-6 flex flex-col gap-2 no-print">
+              <aside
+                style={{ "--editor-pane-height": `${editorPaneHeight}px` } as CSSProperties}
+                className="xl:col-span-5 xl:h-[var(--editor-pane-height)] xl:min-h-0 flex flex-col gap-2 no-print"
+              >
                 <div className="flex items-center justify-between px-1">
                   <span className="font-mono text-xs text-on-surface-variant">
                     Live A4 Preview
@@ -411,7 +438,9 @@ export default function ResumeBuilderPage() {
                     Open Full Page
                   </Link>
                 </div>
-                <LiveResumePreview resume={resume} />
+                <div className="xl:flex-1 xl:min-h-0 xl:overflow-y-auto">
+                  <LiveResumePreview resume={resume} />
+                </div>
               </aside>
             )}
           </div>

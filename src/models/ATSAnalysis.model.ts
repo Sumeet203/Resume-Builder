@@ -23,6 +23,7 @@ export interface IATSAnalysis {
   user_id: Types.ObjectId;
   targetJobRole: string;
   jobDescription?: string;
+  resumeUpdatedAt?: Date;
   overallScore: number;
   scoreCategory: string;
   summary: string;
@@ -70,6 +71,10 @@ const atsAnalysisSchema = new mongoose.Schema<IATSAnalysis>(
     jobDescription: {
       type: String,
       default: "",
+    },
+    resumeUpdatedAt: {
+      type: Date,
+      default: null,
     },
     overallScore: {
       type: Number,

@@ -191,10 +191,10 @@ export default function MyResumesPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
+    <div className="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col lg:flex-row bg-surface text-on-surface">
       <AppSidebar activeSection="resumes" />
 
-      <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
+      <main className="flex-1 lg:min-h-0 lg:overflow-y-auto p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
         {toast && (
           <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded bg-surface-container border border-primary/50 text-on-surface font-label text-sm shadow-xl">
             {toast}

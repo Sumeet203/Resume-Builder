@@ -26,7 +26,7 @@ export async function GET(
     const resume = await ResumeModel.findOne({
       _id: resumeId,
       user_id: userId,
-    }).select("_id");
+    }).select("_id updatedAt");
 
     if (!resume) {
       return NextResponse.json<ApiResponse>(
@@ -42,11 +42,19 @@ export async function GET(
       .sort({ createdAt: -1 })
       .lean();
 
+    const currentAnalysis = history.find(
+      (analysis) =>
+        analysis.resumeUpdatedAt &&
+        resume.updatedAt &&
+        new Date(analysis.resumeUpdatedAt).getTime() >=
+          new Date(resume.updatedAt).getTime()
+    ) || null;
+
     return NextResponse.json<ApiResponse>(
       {
         success: true,
         message: "ATS history fetched",
-        data: { history },
+        data: { history, currentAnalysis },
       },
       { status: 200 }
     );

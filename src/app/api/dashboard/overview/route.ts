@@ -272,8 +272,21 @@ export async function GET() {
       }
     }
 
-    // Also include top suggestions from latest ATS analyses
-    for (const a of [...analyses].reverse().slice(0, 3)) {
+    // Only surface ATS suggestions generated for the current saved resume version.
+    const currentAnalyses = analyses.filter((analysis) => {
+      const resume = resumes.find(
+        (item) => item._id.toString() === analysis.resume_id.toString()
+      );
+      return Boolean(
+        resume?.updatedAt &&
+          analysis.resumeUpdatedAt &&
+          new Date(analysis.resumeUpdatedAt).getTime() >=
+            new Date(resume.updatedAt).getTime()
+      );
+    });
+
+    // Also include top suggestions from latest current ATS analyses.
+    for (const a of [...currentAnalyses].reverse().slice(0, 3)) {
       const rObj = resumes.find(
         (r) => r._id.toString() === a.resume_id.toString()
       );

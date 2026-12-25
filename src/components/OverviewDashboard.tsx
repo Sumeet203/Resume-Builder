@@ -189,10 +189,10 @@ export default function OverviewDashboard() {
   }));
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
+    <div className="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col lg:flex-row bg-surface text-on-surface">
       <AppSidebar activeSection="overview" user={user} onLogout={handleLogout} />
 
-      <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-8">
+      <main className="flex-1 lg:min-h-0 lg:overflow-y-auto p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-8">
         {/* A. Welcome Section */}
         <header className="p-6 rounded-lg bg-surface-container border border-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
@@ -447,7 +447,7 @@ export default function OverviewDashboard() {
 
                 <div className="h-[240px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={activityData}>
+                    <AreaChart data={activityData} className="outline-none focus:outline-none">
                       <CartesianGrid strokeDasharray="3 3" stroke="#2A3040" />
                       <XAxis
                         dataKey="label"
@@ -543,7 +543,7 @@ export default function OverviewDashboard() {
                       </span>
                       <div className="flex-1">
                         <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={comparisonData}>
+                          <BarChart data={comparisonData} className="outline-none focus:outline-none">
                             <CartesianGrid strokeDasharray="3 3" stroke="#2A3040" />
                             <XAxis
                               dataKey="name"
@@ -584,7 +584,7 @@ export default function OverviewDashboard() {
                       {selectedHistoryData.length > 0 ? (
                         <div className="flex-1">
                           <ResponsiveContainer width="100%" height="100%">
-                            <LineChart data={selectedHistoryData}>
+                            <LineChart data={selectedHistoryData} className="outline-none focus:outline-none">
                               <CartesianGrid
                                 strokeDasharray="3 3"
                                 stroke="#2A3040"

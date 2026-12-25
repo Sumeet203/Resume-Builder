@@ -80,10 +80,10 @@ export default function CreateResumeEntryPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
+    <div className="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col lg:flex-row bg-surface text-on-surface">
       <AppSidebar activeSection="create" />
 
-      <main className="flex-1 p-4 lg:p-8 max-w-4xl w-full mx-auto flex flex-col gap-8">
+      <main className="flex-1 lg:min-h-0 lg:overflow-y-auto p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-8">
         <header className="flex flex-col gap-1">
           <div className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-mono text-xs mb-1">
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />

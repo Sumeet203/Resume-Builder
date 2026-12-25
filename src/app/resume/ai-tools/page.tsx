@@ -183,7 +183,7 @@ export default function AIToolsWorkspacePage() {
       .then((res) => {
         const history: ATSResult[] = res?.data?.history || [];
         setAtsHistory(history);
-        if (history[0]) setAtsResult(history[0]);
+        setAtsResult(res?.data?.currentAnalysis || null);
       })
       .catch(() => setAtsHistory([]));
   }, [selectedResumeId]);
@@ -358,10 +358,10 @@ export default function AIToolsWorkspacePage() {
     : [];
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-surface text-on-surface">
+    <div className="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col lg:flex-row bg-surface text-on-surface">
       <AppSidebar activeSection="ai-tools" />
 
-      <main className="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
+      <main className="flex-1 lg:min-h-0 lg:overflow-y-auto p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
         {toast && (
           <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded bg-surface-container border border-primary/50 text-on-surface font-label text-sm shadow-xl">
             {toast}
@@ -590,7 +590,7 @@ export default function AIToolsWorkspacePage() {
                     </h3>
                     <div className="h-[220px] w-full">
                       <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={categoryChartData}>
+                        <BarChart data={categoryChartData} className="outline-none focus:outline-none">
                           <CartesianGrid
                             strokeDasharray="3 3"
                             stroke="#2A3040"
