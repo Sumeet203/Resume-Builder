@@ -28,6 +28,10 @@ export const metadata: Metadata = {
   title: "ResuMind AI — Build a Resume That Gets You Noticed",
   description:
     "Create professional, ATS-friendly resumes powered by Google Gemini AI. Write better, present smarter, and move closer to your next opportunity.",
+  icons: {
+    icon: "/resumind_ai_browser_favicon.jpeg",
+    apple: "/resumind_ai_browser_favicon.jpeg",
+  },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
