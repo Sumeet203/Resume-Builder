@@ -95,8 +95,8 @@ export default function AppSidebar({
 
   const navLinkClass = (isActive: boolean) =>
     isActive
-      ? `flex items-center ${collapsed ? "justify-center px-2" : "gap-2.5 px-3"} py-2 rounded bg-primary-container text-on-primary-container font-label text-sm font-medium`
-      : `flex items-center ${collapsed ? "justify-center px-2" : "gap-2.5 px-3"} py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-sm font-medium transition-colors duration-150`;
+      ? `flex items-center ${collapsed ? "lg:justify-center gap-2.5 px-3 lg:px-2" : "gap-2.5 px-3"} py-2 rounded bg-primary-container text-on-primary-container font-label text-sm font-medium`
+      : `flex items-center ${collapsed ? "lg:justify-center gap-2.5 px-3 lg:px-2" : "gap-2.5 px-3"} py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-sm font-medium transition-colors duration-150`;
 
   const initials = user?.name
     ? user.name
@@ -187,7 +187,7 @@ export default function AppSidebar({
               onClick={() => setMobileOpen(false)}
             >
               <LayoutDashboard className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-              {!collapsed && <span data-sidebar-expanded-only>Overview</span>}
+              <span data-sidebar-expanded-only>Overview</span>
             </Link>
 
             <Link
@@ -197,7 +197,7 @@ export default function AppSidebar({
               onClick={() => setMobileOpen(false)}
             >
               <FolderOpen className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-              {!collapsed && <span data-sidebar-expanded-only>My Resumes</span>}
+              <span data-sidebar-expanded-only>My Resumes</span>
             </Link>
 
             <Link
@@ -207,7 +207,7 @@ export default function AppSidebar({
               onClick={() => setMobileOpen(false)}
             >
               <PlusCircle className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-              {!collapsed && <span data-sidebar-expanded-only>Create Resume</span>}
+              <span data-sidebar-expanded-only>Create Resume</span>
             </Link>
 
             <Link
@@ -217,7 +217,7 @@ export default function AppSidebar({
               onClick={() => setMobileOpen(false)}
             >
               <Sparkles className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-              {!collapsed && <span data-sidebar-expanded-only>AI Tools</span>}
+              <span data-sidebar-expanded-only>AI Tools</span>
             </Link>
           </nav>
         </div>
@@ -226,33 +226,31 @@ export default function AppSidebar({
           {user ? (
             <>
               <div
-                className={`sidebar-user flex items-center ${collapsed ? "justify-center" : "gap-2 px-1.5"
+                className={`sidebar-user flex items-center ${collapsed ? "lg:justify-center gap-2 px-1.5" : "gap-2 px-1.5"
                   }`}
               >
                 <div className="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label text-xs font-semibold shrink-0">
                   {initials}
                 </div>
-                {!collapsed && (
-                  <div data-sidebar-expanded-only className="flex flex-col min-w-0">
-                    <span className="font-label text-sm font-medium text-on-surface truncate">
-                      {user.name}
-                    </span>
-                    <span className="font-label text-xs text-on-surface-variant truncate">
-                      {user.email}
-                    </span>
-                  </div>
-                )}
+                <div data-sidebar-expanded-only className="flex flex-col min-w-0">
+                  <span className="font-label text-sm font-medium text-on-surface truncate">
+                    {user.name}
+                  </span>
+                  <span className="font-label text-xs text-on-surface-variant truncate">
+                    {user.email}
+                  </span>
+                </div>
               </div>
 
               <button
                 type="button"
                 title="Logout"
                 onClick={handleLogout}
-                className={`sidebar-action flex items-center ${collapsed ? "justify-center px-2" : "gap-2.5 px-3"
+                className={`sidebar-action flex items-center ${collapsed ? "lg:justify-center gap-2.5 px-3 lg:px-2" : "gap-2.5 px-3"
                   } py-2 rounded text-on-surface-variant hover:text-error hover:bg-surface-container-high font-label text-sm font-medium transition-colors duration-150`}
               >
                 <LogOut className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-                {!collapsed && <span data-sidebar-expanded-only>Logout</span>}
+                <span data-sidebar-expanded-only>Logout</span>
               </button>
             </>
           ) : (
@@ -261,21 +259,21 @@ export default function AppSidebar({
                 href="/auth/login"
                 title="Login"
                 onClick={() => setMobileOpen(false)}
-                className={`sidebar-action flex items-center ${collapsed ? "justify-center px-2" : "gap-2 px-3"
+                className={`sidebar-action flex items-center ${collapsed ? "lg:justify-center gap-2 px-3 lg:px-2" : "gap-2 px-3"
                   } py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90 transition-colors duration-150`}
               >
                 <LogIn className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-                {!collapsed && <span data-sidebar-expanded-only>Login</span>}
+                <span data-sidebar-expanded-only>Login</span>
               </Link>
               <Link
                 href="/auth/register"
                 title="Register"
                 onClick={() => setMobileOpen(false)}
-                className={`sidebar-action flex items-center ${collapsed ? "justify-center px-2" : "gap-2 px-3"
+                className={`sidebar-action flex items-center ${collapsed ? "lg:justify-center gap-2 px-3 lg:px-2" : "gap-2 px-3"
                   } py-2 rounded bg-surface border border-outline-variant text-on-surface hover:border-outline font-label text-sm font-medium transition-colors duration-150`}
               >
                 <UserPlus className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-                {!collapsed && <span data-sidebar-expanded-only>Register</span>}
+                <span data-sidebar-expanded-only>Register</span>
               </Link>
             </div>
           )}

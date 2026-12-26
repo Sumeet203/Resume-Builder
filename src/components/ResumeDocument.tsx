@@ -35,7 +35,7 @@ export default function ResumeDocument({
       id="a4-resume-sheet"
       aria-label="Resume Document"
       className={`w-full bg-paper text-on-paper rounded-sm shadow-xl flex flex-col font-sans ${
-        compact ? "p-6 sm:p-8 gap-4 text-[12.5px]" : "p-8 sm:p-12 gap-5 text-[13.5px]"
+        compact ? "p-4 sm:p-8 gap-4 text-[12.5px]" : "p-4 sm:p-12 gap-5 text-[13.5px]"
       }`}
     >
       {/* Centered Header */}

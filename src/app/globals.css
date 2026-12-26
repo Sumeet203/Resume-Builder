@@ -53,30 +53,33 @@
     background-color: #080B14;
     color: #F8FAFC;
     font-family: var(--font-commissioner), sans-serif;
+    overflow-wrap: anywhere;
   }
 }
 
 /* Apply the saved sidebar width before React hydrates to avoid an expanded flash. */
-html[data-sidebar-collapsed="true"] .app-sidebar {
-  width: 72px !important;
-}
+@media (min-width: 1024px) {
+  html[data-sidebar-collapsed="true"] .app-sidebar {
+    width: 72px !important;
+  }
 
-html[data-sidebar-collapsed="true"] .app-sidebar [data-sidebar-expanded-only] {
-  display: none !important;
-}
+  html[data-sidebar-collapsed="true"] .app-sidebar [data-sidebar-expanded-only] {
+    display: none !important;
+  }
 
-html[data-sidebar-collapsed="true"] .app-sidebar nav a,
-html[data-sidebar-collapsed="true"] .app-sidebar .sidebar-action {
-  justify-content: center;
-  gap: 0;
-  padding-left: 0.5rem !important;
-  padding-right: 0.5rem !important;
-}
+  html[data-sidebar-collapsed="true"] .app-sidebar nav a,
+  html[data-sidebar-collapsed="true"] .app-sidebar .sidebar-action {
+    justify-content: center;
+    gap: 0;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
 
-html[data-sidebar-collapsed="true"] .app-sidebar .sidebar-user {
-  justify-content: center;
-  padding-left: 0;
-  padding-right: 0;
+  html[data-sidebar-collapsed="true"] .app-sidebar .sidebar-user {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
 /* Recharts adds a focusable SVG for keyboard navigation. Remove its browser focus ring. */

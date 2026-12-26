@@ -279,7 +279,7 @@ export default function ResumeBuilderPage() {
               ref={editorPaneRef}
               className={`${
                 showLivePreview && step !== 6 ? "xl:col-span-7" : ""
-              } ${step === 6 ? "p-0 sm:p-6" : "p-6 no-print"} rounded-md bg-surface-container border border-outline-variant print:border-0 print:bg-transparent print:p-0`}
+              } ${step === 6 ? "p-0 sm:p-6" : "p-4 sm:p-6 no-print"} rounded-md bg-surface-container border border-outline-variant print:border-0 print:bg-transparent print:p-0`}
             >
               {step === 1 && (
                 <PersonalInfoStep

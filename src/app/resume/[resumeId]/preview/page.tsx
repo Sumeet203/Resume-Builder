@@ -97,7 +97,7 @@ export default function ResumePreviewPage() {
           <div
             aria-busy="true"
             aria-label="Loading resume preview"
-            className="w-full max-w-[794px] bg-surface-container border border-outline-variant rounded-sm p-6 sm:p-12 flex flex-col gap-6"
+            className="w-full max-w-[794px] bg-surface-container border border-outline-variant rounded-sm p-4 sm:p-12 flex flex-col gap-6"
           >
             <div className="pb-4 border-b border-outline-variant flex flex-col gap-2">
               <div className="h-9 w-56 rounded-sm bg-surface-container-highest animate-pulse" />
@@ -113,7 +113,7 @@ export default function ResumePreviewPage() {
             ))}
           </div>
         ) : !resume ? (
-          <div className="w-full max-w-[794px] p-12 rounded-md bg-surface-container border border-outline-variant text-center flex flex-col items-center gap-4">
+          <div className="w-full max-w-[794px] p-6 sm:p-12 rounded-md bg-surface-container border border-outline-variant text-center flex flex-col items-center gap-4">
             <p className="font-headline text-xl text-on-surface">
               Resume not found
             </p>

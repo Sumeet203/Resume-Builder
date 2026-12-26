@@ -196,7 +196,7 @@ export default function MyResumesPage() {
 
       <main className="flex-1 lg:min-h-0 lg:overflow-y-auto p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
         {toast && (
-          <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded bg-surface-container border border-primary/50 text-on-surface font-label text-sm shadow-xl">
+          <div className="fixed bottom-5 left-4 right-4 z-50 max-w-md sm:left-auto sm:right-5 px-4 py-2.5 rounded bg-surface-container border border-primary/50 text-on-surface font-label text-sm shadow-xl">
             {toast}
           </div>
         )}
@@ -571,9 +571,9 @@ export default function MyResumesPage() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 bg-surface/80 backdrop-blur-sm flex items-center justify-center px-4 z-50"
+          className="fixed inset-0 overflow-y-auto bg-surface/80 backdrop-blur-sm flex items-start sm:items-center justify-center px-4 py-4 z-50"
         >
-          <div className="w-full max-w-md rounded-lg bg-surface-container border border-outline-variant p-6 shadow-2xl flex flex-col gap-4">
+          <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-lg bg-surface-container border border-outline-variant p-4 sm:p-6 shadow-2xl flex flex-col gap-4">
             <h2 className="font-headline text-xl font-semibold text-on-surface">
               Delete Resume?
             </h2>
@@ -607,9 +607,9 @@ export default function MyResumesPage() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 bg-surface/80 backdrop-blur-sm flex items-center justify-center px-4 z-50"
+          className="fixed inset-0 overflow-y-auto bg-surface/80 backdrop-blur-sm flex items-start sm:items-center justify-center px-4 py-4 z-50"
         >
-          <div className="w-full max-w-lg rounded-lg bg-surface-container border border-outline-variant p-6 shadow-2xl flex flex-col gap-5">
+          <div className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-lg bg-surface-container border border-outline-variant p-4 sm:p-6 shadow-2xl flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <h2 className="font-headline text-xl font-semibold text-on-surface">
                 Share Public Resume

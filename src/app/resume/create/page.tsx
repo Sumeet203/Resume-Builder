@@ -99,7 +99,7 @@ export default function CreateResumeEntryPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="p-6 sm:p-8 rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-6"
+          className="p-4 sm:p-8 rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-6"
         >
           {error && (
             <div

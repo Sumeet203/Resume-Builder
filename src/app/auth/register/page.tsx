@@ -47,11 +47,11 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="relative h-dvh overflow-hidden bg-surface text-on-surface">
+    <div className="relative min-h-dvh overflow-x-clip bg-surface text-on-surface">
       {/* Full-bleed 3D Resume & AI Background */}
       <Auth3DStage />
 
-      <div className="relative z-10 h-full flex flex-col justify-between px-4 py-3 sm:px-6 sm:py-4 lg:px-8 lg:py-5">
+      <div className="relative z-10 min-h-dvh flex flex-col justify-start gap-6 px-4 py-3 sm:justify-between sm:px-6 sm:py-4 lg:px-8 lg:py-5">
         {/* Minimal Brand Header */}
         <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-4 shrink-0">
           <Link
@@ -66,7 +66,7 @@ export default function RegisterPage() {
             </span>
           </Link>
 
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container/80 backdrop-blur-md border border-outline-variant">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container/80 backdrop-blur-md border border-outline-variant">
             <span className="w-2 h-2 rounded-full bg-secondary" aria-hidden="true" />
             <span className="font-mono text-[13px] font-medium text-secondary">
               AI Resume Studio
@@ -75,8 +75,8 @@ export default function RegisterPage() {
         </header>
 
         {/* Centered Glassmorphic Auth Form */}
-        <main className="flex-1 flex flex-col items-center justify-center min-h-0 py-2">
-          <div className="w-full max-w-md rounded-lg bg-surface-container/85 backdrop-blur-xl border border-outline-variant p-5 sm:p-6 flex flex-col gap-4 shadow-2xl">
+        <main className="flex-1 flex flex-col items-center justify-center py-2">
+          <div className="w-full max-w-md rounded-lg bg-surface-container/85 backdrop-blur-xl border border-outline-variant p-4 sm:p-6 flex flex-col gap-4 shadow-2xl">
             {/* Mode Switcher Tabs */}
             <div
               role="tablist"

@@ -364,7 +364,7 @@ export default function AIToolsWorkspacePage() {
 
       <main className="flex-1 lg:min-h-0 lg:overflow-y-auto p-4 lg:p-8 max-w-7xl w-full mx-auto flex flex-col gap-6">
         {toast && (
-          <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded bg-surface-container border border-primary/50 text-on-surface font-label text-sm shadow-xl">
+          <div className="fixed bottom-5 left-4 right-4 z-50 max-w-md sm:left-auto sm:right-5 px-4 py-2.5 rounded bg-surface-container border border-primary/50 text-on-surface font-label text-sm shadow-xl">
             {toast}
           </div>
         )}
@@ -380,7 +380,7 @@ export default function AIToolsWorkspacePage() {
           </div>
 
           {resumes.length > 0 && (
-            <div className="flex items-center gap-2">
+            <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
               <span className="font-label text-xs text-on-surface-variant">
                 Active Resume:
               </span>
@@ -388,7 +388,7 @@ export default function AIToolsWorkspacePage() {
                 aria-label="Select resume"
                 value={selectedResumeId}
                 onChange={(e) => setSelectedResumeId(e.target.value)}
-                className="px-3 py-2 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-xs focus:border-primary focus:outline-none"
+                className="w-full min-w-0 px-3 py-2 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-xs focus:border-primary focus:outline-none sm:w-auto"
               >
                 {resumes.map((r) => (
                   <option key={r._id} value={r._id}>
@@ -436,7 +436,7 @@ export default function AIToolsWorkspacePage() {
         {/* TAB 1: ATS RESUME ANALYZER */}
         {activeTab === "ats" && (
           <div className="flex flex-col gap-6">
-            <section className="p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col gap-5">
+            <section className="p-4 sm:p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col gap-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h2 className="font-headline text-xl font-semibold text-on-surface">
@@ -491,7 +491,7 @@ export default function AIToolsWorkspacePage() {
                       aria-label="Select resume for ATS analysis"
                       value={selectedResumeId}
                       onChange={(e) => setSelectedResumeId(e.target.value)}
-                      className="px-3.5 py-2 rounded bg-surface-container border border-primary/40 text-on-surface font-label text-xs font-medium focus:border-primary focus:outline-none min-w-[220px]"
+                      className="w-full min-w-0 sm:w-auto px-3.5 py-2 rounded bg-surface-container border border-primary/40 text-on-surface font-label text-xs font-medium focus:border-primary focus:outline-none"
                     >
                       {resumes.map((r) => (
                         <option key={r._id} value={r._id}>
