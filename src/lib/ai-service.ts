@@ -56,6 +56,23 @@ export type ATSAnalysisOutput = z.infer<typeof ATSAnalysisOutputSchema>;
 
 const SkillsArraySchema = z.array(z.string().min(1));
 
+export const ResumeRecommendationItemSchema = z.object({
+  title: z.string().min(1),
+  reason: z.string().min(1),
+  priority: z.enum(["High", "Medium", "Low"]),
+  section: z.string().min(1),
+  actionLabel: z.string().min(1),
+  step: z.number().min(1).max(6).default(1),
+});
+
+export const ResumeRecommendationsOutputSchema = z.object({
+  recommendations: z.array(ResumeRecommendationItemSchema).min(1).max(6),
+});
+
+export type ResumeRecommendationItem = z.infer<
+  typeof ResumeRecommendationItemSchema
+>;
+
 function extractJsonPayload(raw: string): unknown {
   const cleaned = raw
     .replace(/^```(?:json)?\s*/i, "")
@@ -85,8 +102,11 @@ export async function analyzeResumeWithATS(params: {
   jobDescription?: string;
 }): Promise<ATSAnalysisOutput> {
   const { resumeText, targetJobRole, jobDescription } = params;
+  const currentDate = new Date().toISOString().slice(0, 10);
 
   const prompt = `You are an expert ATS (Applicant Tracking System) evaluator, technical recruiter, and career architect.
+
+Today's date is ${currentDate} (YYYY-MM-DD). Use this exact date when evaluating every date in the resume. A date is in the future only when it is later than today's date. Do not call a past or current date future-dated. In particular, a range ending in "Present" is not future-dated just because its start month is later than a date from your training data. Mention a future-date problem only when the resume itself contains a date after ${currentDate}.
 
 Evaluate the resume below for the target role: "${targetJobRole}".
 ${jobDescription ? `\nJob Description provided by the user:\n${jobDescription}\n` : ""}
@@ -109,6 +129,7 @@ Strict Rules:
 4. Provide scoreCategory as one of: "Excellent Match", "Strong Match", "Moderate Match", "Needs Improvement".
 5. If jobDescription is provided, populate jobDescriptionMatch; otherwise set jobDescriptionMatch to null.
 6. Return ONLY valid JSON matching the exact schema below. No markdown fences or extra commentary.
+7. Keep every string concise, plain text, and readable. Do not include HTML entities (such as &#x20;), markdown formatting, or decorative arrow separators (such as --->). Include normal spaces between words.
 
 Required JSON Schema:
 {
@@ -252,4 +273,60 @@ Rules:
 - No first-person pronouns, no headings, no explanations. Return ONLY the improved plain text.`;
 
   return generateAiContent(prompt);
+}
+
+export async function generateResumeRecommendations(params: {
+  resumeTitle: string;
+  targetJobRole: string;
+  resumeText: string;
+}): Promise<ResumeRecommendationItem[]> {
+  const { resumeTitle, targetJobRole, resumeText } = params;
+  const currentDate = new Date().toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+  const prompt = `You are an expert technical recruiter, career coach, and ATS specialist.
+Review the user's actual resume below and generate 4 to 5 specific, personalized improvement recommendations.
+
+Current Date: ${currentDate}
+Resume Title: ${resumeTitle}
+Target Job Role: ${targetJobRole}
+
+Resume Content:
+${resumeText || "(Resume is currently empty)"}
+
+Step mapping for navigation:
+- 1: Personal Information & Summary
+- 2: Education & Certifications
+- 3: Skills
+- 4: Projects
+- 5: Work Experience
+- 6: Final Review
+
+Rules:
+1. Today's date is ${currentDate}. Any date on or before ${currentDate} is in the past or present — NEVER flag it as a "future date".
+2. Base every recommendation strictly on what is present or missing in this specific resume.
+2. Explain clearly WHY each change will improve their chances for "${targetJobRole}".
+3. Do NOT fabricate skills or experience.
+4. Return ONLY valid JSON matching the exact schema below. No markdown fences or extra text.
+
+Required JSON Schema:
+{
+  "recommendations": [
+    {
+      "title": "Short actionable title",
+      "reason": "Specific explanation grounded in the resume content and target role.",
+      "priority": "High",
+      "section": "Work Experience",
+      "actionLabel": "Edit Experience",
+      "step": 5
+    }
+  ]
+}`;
+
+  const raw = await generateAiContent(prompt);
+  const parsed = extractJsonPayload(raw);
+  const validated = ResumeRecommendationsOutputSchema.parse(parsed);
+  return validated.recommendations;
 }

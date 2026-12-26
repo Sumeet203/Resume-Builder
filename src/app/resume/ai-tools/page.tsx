@@ -40,6 +40,7 @@ import {
 } from "@/apis/ai.api";
 import { IResume } from "@/types/resume.types";
 import AppSidebar from "@/components/AppSidebar";
+import { cleanAiText } from "@/lib/clean-ai-text";
 
 type ToolTab =
   | "ats"
@@ -472,6 +473,41 @@ export default function AIToolsWorkspacePage() {
                 </div>
               </div>
 
+              {/* Active Resume Selector inside ATS Analyzer */}
+              {atsMode === "saved" && (
+                <div className="p-4 rounded bg-surface border border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-label text-xs font-semibold text-on-surface">
+                      Active Resume for ATS Analysis
+                    </span>
+                    <span className="font-body text-xs text-on-surface-variant">
+                      {selectedResume
+                        ? `Analyzing "${selectedResume.title || "Untitled Resume"}"${selectedResume.jobTitle ? ` (${selectedResume.jobTitle})` : ""}`
+                        : "Select one of your saved resumes to evaluate."}
+                    </span>
+                  </div>
+                  {resumes.length > 0 ? (
+                    <select
+                      aria-label="Select resume for ATS analysis"
+                      value={selectedResumeId}
+                      onChange={(e) => setSelectedResumeId(e.target.value)}
+                      className="px-3.5 py-2 rounded bg-surface-container border border-primary/40 text-on-surface font-label text-xs font-medium focus:border-primary focus:outline-none min-w-[220px]"
+                    >
+                      {resumes.map((r) => (
+                        <option key={r._id} value={r._id}>
+                          {r.title || "Untitled Resume"}
+                          {r.jobTitle ? ` — ${r.jobTitle}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="font-label text-xs text-warning">
+                      No saved resumes found. Switch to &ldquo;Paste Resume Text&rdquo;.
+                    </span>
+                  )}
+                </div>
+              )}
+
               {/* Role Presets + Custom Input */}
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap gap-1.5">
@@ -746,7 +782,7 @@ export default function AIToolsWorkspacePage() {
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono text-xs text-secondary">
-                              {s.section}
+                              {cleanAiText(s.section)}
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
@@ -761,13 +797,14 @@ export default function AIToolsWorkspacePage() {
                             </span>
                           </div>
                           <h4 className="font-title text-sm font-semibold text-on-surface">
-                            {s.problem}
+                            {cleanAiText(s.problem)}
                           </h4>
                           <p className="font-body text-xs text-on-surface-variant">
-                            {s.whyItMatters}
+                            {cleanAiText(s.whyItMatters)}
                           </p>
                           <p className="font-body text-xs text-primary">
-                            <strong>Suggestion:</strong> {s.suggestedImprovement}
+                            <strong>Suggestion:</strong>{" "}
+                            {cleanAiText(s.suggestedImprovement)}
                           </p>
                         </article>
                       ))}

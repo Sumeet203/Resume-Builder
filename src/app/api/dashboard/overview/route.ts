@@ -197,82 +197,7 @@ export async function GET() {
       actionHref: string;
     }[] = [];
 
-    for (const r of resumes) {
-      const rId = r._id.toString();
-      const rTitle = r.title || "Untitled Resume";
-      const completion = calculateResumeCompletion(r);
-
-      if (!r.summary || r.summary.trim().length < 20) {
-        recommendations.push({
-          id: `summary-${rId}`,
-          title: "Add a targeted professional summary",
-          reason:
-            "Resumes with a focused 2–3 sentence summary improve initial recruiter and ATS keyword alignment.",
-          priority: "High",
-          resumeId: rId,
-          resumeTitle: rTitle,
-          actionLabel: "Generate with AI",
-          actionHref: `/resume/ai-tools?resumeId=${rId}`,
-        });
-      }
-
-      if (!r.projects?.length) {
-        recommendations.push({
-          id: `projects-${rId}`,
-          title: "Add projects with repository or live links",
-          reason:
-            "Projects demonstrate practical architecture and technical depth beyond job titles.",
-          priority: "Medium",
-          resumeId: rId,
-          resumeTitle: rTitle,
-          actionLabel: "Add Projects",
-          actionHref: `/resume/${rId}?step=4`,
-        });
-      } else if (
-        r.projects.some((p: { githubUrl?: string; liveUrl?: string }) => !p.githubUrl && !p.liveUrl)
-      ) {
-        recommendations.push({
-          id: `proj-links-${rId}`,
-          title: "Include GitHub or live demo URLs on projects",
-          reason:
-            "Verifiable project links strengthen technical credibility during screening.",
-          priority: "Low",
-          resumeId: rId,
-          resumeTitle: rTitle,
-          actionLabel: "Update Links",
-          actionHref: `/resume/${rId}?step=4`,
-        });
-      }
-
-      if (!r.skills || r.skills.length < 5) {
-        recommendations.push({
-          id: `skills-${rId}`,
-          title: "Expand your technical skills section",
-          reason: `Currently ${r.skills?.length || 0} skills listed; adding role-relevant tools improves keyword match.`,
-          priority: "High",
-          resumeId: rId,
-          resumeTitle: rTitle,
-          actionLabel: "Edit Skills",
-          actionHref: `/resume/${rId}?step=3`,
-        });
-      }
-
-      if (completion >= 50 && !resumeScoreMap.has(rId)) {
-        recommendations.push({
-          id: `ats-${rId}`,
-          title: "Run an ATS compatibility analysis",
-          reason:
-            "You haven't analyzed this resume yet. Benchmark it against your target role.",
-          priority: "Medium",
-          resumeId: rId,
-          resumeTitle: rTitle,
-          actionLabel: "Analyze ATS",
-          actionHref: `/resume/ai-tools?resumeId=${rId}&tab=ats`,
-        });
-      }
-    }
-
-    // Only surface ATS suggestions generated for the current saved resume version.
+    // Only surface AI-generated ATS suggestions for the current saved resume version.
     const currentAnalyses = analyses.filter((analysis) => {
       const resume = resumes.find(
         (item) => item._id.toString() === analysis.resume_id.toString()
@@ -285,13 +210,12 @@ export async function GET() {
       );
     });
 
-    // Also include top suggestions from latest current ATS analyses.
     for (const a of [...currentAnalyses].reverse().slice(0, 3)) {
       const rObj = resumes.find(
         (r) => r._id.toString() === a.resume_id.toString()
       );
       if (!rObj) continue;
-      for (const s of (a.actionableSuggestions || []).slice(0, 2)) {
+      for (const s of (a.actionableSuggestions || []).slice(0, 3)) {
         recommendations.push({
           id: `ats-sug-${a._id}-${recommendations.length}`,
           title: s.problem,

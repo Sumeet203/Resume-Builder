@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import axios from "axios";
+import apiClient from "@/lib/api-client";
 import { ArrowLeft, Pencil, Sparkles, Download } from "lucide-react";
 import { useParams } from "next/navigation";
 import { IResume } from "@/types/resume.types";
@@ -17,7 +17,7 @@ export default function ResumePreviewPage() {
     if (!resumeId) return;
     const fetchResume = async () => {
       try {
-        const { data } = await axios.get(`/api/resumes/${resumeId}`);
+        const { data } = await apiClient.get(`/api/resumes/${resumeId}`);
         const loaded = data?.data || data?.resume || null;
         setResume(loaded);
         if (

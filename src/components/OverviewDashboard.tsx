@@ -16,9 +16,10 @@ import {
   Lightbulb,
   Activity,
   LogIn,
-  LogOut,
   UserPlus,
   Lock,
+  RefreshCw,
+  Loader2,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -34,8 +35,10 @@ import {
   CartesianGrid,
 } from "recharts";
 import { AuthUser, getMeApi, logoutApi } from "@/apis/auth.api";
+import { generateResumeRecommendationsApi } from "@/apis/ai.api";
 import { getDashboardOverviewApi } from "@/apis/resume.api";
 import AppSidebar from "@/components/AppSidebar";
+import { cleanAiText } from "@/lib/clean-ai-text";
 
 interface OverviewData {
   metrics: {
@@ -115,6 +118,29 @@ export default function OverviewDashboard() {
     "weekly"
   );
   const [selectedResumeId, setSelectedResumeId] = useState<string>("");
+  const [aiRecsLoading, setAiRecsLoading] = useState(false);
+  const [aiRecsError, setAiRecsError] = useState<string | null>(null);
+
+  const handleGenerateAiRecommendations = async (targetId?: string) => {
+    try {
+      setAiRecsError(null);
+      setAiRecsLoading(true);
+      const res = await generateResumeRecommendationsApi({
+        resumeId: targetId || selectedResumeId || undefined,
+      });
+      if (res?.data?.recommendations) {
+        setOverview((prev) =>
+          prev
+            ? { ...prev, recommendations: res.data.recommendations }
+            : prev
+        );
+      }
+    } catch {
+      setAiRecsError("Could not generate AI suggestions right now.");
+    } finally {
+      setAiRecsLoading(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -134,6 +160,27 @@ export default function OverviewDashboard() {
               ) || res.data.atsPerformance?.resumeComparison?.[0];
             if (firstWithHistory) {
               setSelectedResumeId(firstWithHistory.resumeId);
+            }
+            if (
+              res.data.recommendations.length === 0 &&
+              res.data.metrics.totalResumes > 0
+            ) {
+              const targetId = firstWithHistory?.resumeId;
+              setAiRecsLoading(true);
+              generateResumeRecommendationsApi({ resumeId: targetId })
+                .then((aiRes) => {
+                  if (active && aiRes?.data?.recommendations) {
+                    setOverview((prev) =>
+                      prev
+                        ? { ...prev, recommendations: aiRes.data.recommendations }
+                        : prev
+                    );
+                  }
+                })
+                .catch(() => {})
+                .finally(() => {
+                  if (active) setAiRecsLoading(false);
+                });
             }
           }
         } else {
@@ -210,17 +257,7 @@ export default function OverviewDashboard() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {!loading &&
-              (user ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-surface border border-outline-variant text-on-surface-variant hover:text-error hover:border-error/40 font-label text-sm font-medium transition-colors"
-                >
-                  <LogOut className="w-4 h-4" aria-hidden="true" />
-                  <span>Logout</span>
-                </button>
-              ) : (
+            {!loading && !user && (
                 <>
                   <Link
                     href="/auth/login"
@@ -237,7 +274,7 @@ export default function OverviewDashboard() {
                     <span>Register</span>
                   </Link>
                 </>
-              ))}
+              )}
 
             <Link
               href="/resume/ai-tools?tab=ats"
@@ -792,13 +829,57 @@ export default function OverviewDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* G. Improve Your Resume */}
               <section className="lg:col-span-7 p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col gap-4">
-                <h2 className="font-headline text-lg font-semibold text-on-surface">
-                  Improve Your Resume
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-headline text-lg font-semibold text-on-surface">
+                      Improve Your Resume
+                    </h2>
+                    <p className="font-body text-xs text-on-surface-variant">
+                      AI-generated recommendations tailored to your actual resume content
+                    </p>
+                  </div>
 
-                {overview.recommendations.length === 0 ? (
+                  {overview.metrics.totalResumes > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => handleGenerateAiRecommendations()}
+                      disabled={aiRecsLoading}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container border border-primary/40 text-on-primary-container font-label text-xs font-medium hover:bg-primary hover:text-on-primary transition-colors disabled:opacity-50"
+                    >
+                      {aiRecsLoading ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>
+                        {aiRecsLoading ? "Analyzing..." : "Generate AI Suggestions"}
+                      </span>
+                    </button>
+                  )}
+                </div>
+
+                {aiRecsError && (
+                  <p className="font-label text-xs text-error">{aiRecsError}</p>
+                )}
+
+                {aiRecsLoading && overview.recommendations.length === 0 ? (
+                  <div className="flex flex-col gap-3">
+                    {[0, 1, 2].map((i) => (
+                      <div
+                        key={i}
+                        className="p-4 rounded bg-surface border border-outline-variant flex flex-col gap-2"
+                      >
+                        <div className="h-4 w-32 rounded bg-surface-container-highest animate-pulse" />
+                        <div className="h-4 w-3/4 rounded bg-surface-container-highest animate-pulse" />
+                        <div className="h-3 w-full rounded bg-surface-container-highest animate-pulse" />
+                      </div>
+                    ))}
+                  </div>
+                ) : overview.recommendations.length === 0 ? (
                   <p className="font-body text-sm text-on-surface-variant">
-                    Your resumes look well-structured! Run an ATS analysis for deeper role-specific optimizations.
+                    {overview.metrics.totalResumes === 0
+                      ? "Create a resume first to receive personalized AI improvement suggestions."
+                      : "Click \"Generate AI Suggestions\" to have Gemini AI review your resume and suggest specific improvements."}
                   </p>
                 ) : (
                   <div className="flex flex-col gap-3">
@@ -825,10 +906,10 @@ export default function OverviewDashboard() {
                             </span>
                           </div>
                           <h3 className="font-title text-sm font-semibold text-on-surface">
-                            {rec.title}
+                            {cleanAiText(rec.title)}
                           </h3>
                           <p className="font-body text-xs text-on-surface-variant">
-                            {rec.reason}
+                            {cleanAiText(rec.reason)}
                           </p>
                         </div>
 

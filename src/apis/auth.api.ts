@@ -1,4 +1,4 @@
-import axios from "axios";
+import apiClient from "@/lib/api-client";
 
 export interface RegisterPayload {
   name: string;
@@ -18,17 +18,17 @@ export interface AuthUser {
 }
 
 export const registerApi = async (payload: RegisterPayload) => {
-  const response = await axios.post("/api/auth/register", payload);
+  const response = await apiClient.post("/api/auth/register", payload);
   return response.data;
 };
 
 export const loginApi = async (payload: LoginPayload) => {
-  const response = await axios.post("/api/auth/login", payload);
+  const response = await apiClient.post("/api/auth/login", payload);
   return response.data;
 };
 
 export const logoutApi = async () => {
-  const response = await axios.post("/api/auth/logout");
+  const response = await apiClient.post("/api/auth/logout");
   return response.data;
 };
 
@@ -36,6 +36,6 @@ export const getMeApi = async (): Promise<{
   authenticated: boolean;
   user: AuthUser | null;
 }> => {
-  const response = await axios.get("/api/auth/me");
+  const response = await apiClient.get("/api/auth/me");
   return response.data?.data ?? { authenticated: false, user: null };
 };

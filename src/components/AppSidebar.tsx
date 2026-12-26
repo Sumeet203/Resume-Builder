@@ -15,7 +15,6 @@ import {
   X,
   PanelLeftClose,
   PanelLeftOpen,
-  Settings,
 } from "lucide-react";
 import { AuthUser, getMeApi, logoutApi } from "@/apis/auth.api";
 
@@ -35,7 +34,6 @@ export default function AppSidebar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [fetchedUser, setFetchedUser] = useState<AuthUser | null>(null);
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
 
   const isControlled = controlledUser !== undefined;
   const user = isControlled ? controlledUser : fetchedUser;
@@ -248,17 +246,6 @@ export default function AppSidebar({
 
               <button
                 type="button"
-                title="Settings"
-                onClick={() => setShowSettingsModal(true)}
-                className={`sidebar-action flex items-center ${collapsed ? "justify-center px-2" : "gap-2.5 px-3"
-                  } py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-sm font-medium transition-colors duration-150`}
-              >
-                <Settings className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />
-                {!collapsed && <span data-sidebar-expanded-only>Settings</span>}
-              </button>
-
-              <button
-                type="button"
                 title="Logout"
                 onClick={handleLogout}
                 className={`sidebar-action flex items-center ${collapsed ? "justify-center px-2" : "gap-2.5 px-3"
@@ -295,71 +282,6 @@ export default function AppSidebar({
         </div>
       </aside>
 
-      {/* Account Settings Modal */}
-      {showSettingsModal && user && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="account-settings-title"
-          className="fixed inset-0 bg-surface/80 backdrop-blur-sm flex items-center justify-center px-4 z-50 no-print"
-        >
-          <div className="w-full max-w-md rounded-lg bg-surface-container border border-outline-variant p-6 shadow-2xl flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <h2
-                id="account-settings-title"
-                className="font-headline text-xl font-semibold text-on-surface"
-              >
-                Account Settings
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowSettingsModal(false)}
-                aria-label="Close settings"
-                className="w-8 h-8 rounded bg-surface border border-outline-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="flex flex-col gap-3 p-4 rounded bg-surface border border-outline-variant">
-              <div className="flex flex-col gap-0.5">
-                <span className="font-label text-xs text-on-surface-variant">
-                  Full Name
-                </span>
-                <span className="font-body text-sm text-on-surface font-medium">
-                  {user.name}
-                </span>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="font-label text-xs text-on-surface-variant">
-                  Email Address
-                </span>
-                <span className="font-body text-sm text-on-surface font-medium">
-                  {user.email}
-                </span>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="font-label text-xs text-on-surface-variant">
-                  Session Security
-                </span>
-                <span className="font-mono text-xs text-secondary">
-                  HTTP-Only JWT Cookie · Active
-                </span>
-              </div>
-            </div>
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowSettingsModal(false)}
-                className="px-4 py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold hover:opacity-90"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

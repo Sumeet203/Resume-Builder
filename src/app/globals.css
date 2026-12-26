@@ -87,6 +87,55 @@ html[data-sidebar-collapsed="true"] .app-sidebar .sidebar-user {
   outline: none !important;
 }
 
+@keyframes ctaFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes ctaFloatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(6px); }
+}
+
+@keyframes ctaScan {
+  0% { top: 8%; opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { top: 88%; opacity: 0; }
+}
+
+@keyframes ctaGradientShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes ctaAuroraSpin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.animate-cta-float { animation: ctaFloat 4.5s ease-in-out infinite; }
+.animate-cta-float-slow { animation: ctaFloatSlow 5.5s ease-in-out infinite; }
+.animate-cta-scan { animation: ctaScan 3.2s ease-in-out infinite; }
+
+.cta-moving-gradient {
+  background: linear-gradient(120deg, #101625 0%, #23005C 25%, #00354A 50%, #23005C 75%, #101625 100%);
+  background-size: 200% 200%;
+  animation: ctaGradientShift 6s linear infinite;
+}
+
+.cta-aurora-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160%;
+  height: 220%;
+  background: radial-gradient(circle at 25% 30%, rgba(139, 92, 246, 0.28), transparent 45%),
+              radial-gradient(circle at 75% 70%, rgba(56, 189, 248, 0.24), transparent 45%);
+  animation: ctaAuroraSpin 10s linear infinite;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,
