@@ -140,12 +140,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+  /* Keep reduced-motion preferences from compressing every page animation
+     into a near-instant flash. Stop only the decorative CTA effects. */
+  .animate-cta-float,
+  .animate-cta-float-slow,
+  .animate-cta-scan,
+  .cta-moving-gradient,
+  .cta-aurora-orbit {
+    animation: none !important;
   }
 }
 

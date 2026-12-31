@@ -7,11 +7,11 @@ import {
   Code2,
   Rocket,
   FileText,
-  FilePenLine,
-  CheckCircle2,
 } from "lucide-react";
 import Hero3DStage from "@/components/Hero3DStage";
+import HowItWorksSection from "@/components/HowItWorksSection";
 import LandingCtaSection from "@/components/LandingCtaSection";
+import LandingFooter from "@/components/LandingFooter";
 
 export default function HomePage() {
   return (
@@ -342,239 +342,15 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* How It Works (Connected 3-Step Pipeline) */}
-        <section id="how-it-works" className="py-8 lg:py-16 border-b border-outline-variant">
-          <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
-            <div className="flex flex-col gap-2 max-w-xl">
-              <h2 className="font-headline text-[28px] leading-[34px] lg:text-[36px] lg:leading-[44px] tracking-[-0.4px] lg:tracking-[-0.7px] font-semibold text-on-surface text-balance">
-                From raw notes to interview-ready in three steps
-              </h2>
-              <p className="font-body text-base leading-[26px] text-on-surface-variant text-pretty">
-                A guided workflow from structured input to ATS-verified A4 output.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-              {/* Step 1 */}
-              <div className="p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col justify-between gap-6">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
-                      <FilePenLine className="w-[18px] h-[18px]" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-[13px] font-medium text-on-primary-container tabular-nums">
-                      Step 1
-                    </span>
-                  </div>
-                  <h3 className="font-title text-xl font-semibold text-on-surface">
-                    Enter Your Information.
-                  </h3>
-                  <p className="font-body text-sm leading-[22px] text-on-surface-variant">
-                    Walk through our 5-step editor covering personal details, education, skills, projects, and work history.
-                  </p>
-                </div>
-                <div className="p-2 rounded bg-surface border border-outline-variant flex items-center justify-between gap-1">
-                  <span className="px-2 py-0.5 rounded-sm bg-primary text-on-primary font-mono text-xs">
-                    1. Info
-                  </span>
-                  <span className="font-mono text-xs text-on-surface-variant">
-                    2. Edu
-                  </span>
-                  <span className="font-mono text-xs text-on-surface-variant">
-                    3. Skills
-                  </span>
-                  <span className="font-mono text-xs text-on-surface-variant">
-                    4-5
-                  </span>
-                </div>
-              </div>
-
-              {/* Step 2 */}
-              <div className="p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col justify-between gap-6">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
-                      <Sparkles className="w-[18px] h-[18px]" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-[13px] font-medium text-secondary tabular-nums">
-                      Step 2
-                    </span>
-                  </div>
-                  <h3 className="font-title text-xl font-semibold text-on-surface">
-                    Let AI Improve Your Content.
-                  </h3>
-                  <p className="font-body text-sm leading-[22px] text-on-surface-variant">
-                    Generate summaries, sharpen bullet points, and run an instant ATS compatibility check with Gemini AI.
-                  </p>
-                </div>
-                <div className="p-2 rounded bg-surface border border-outline-variant flex items-center justify-between gap-2">
-                  <span className="font-label text-xs font-medium text-secondary">
-                    AI Summary Ready
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-xs font-medium">
-                    Apply
-                  </span>
-                </div>
-              </div>
-
-              {/* Step 3 */}
-              <div className="p-6 rounded-md bg-surface-container border border-outline-variant flex flex-col justify-between gap-6">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="w-9 h-9 rounded-full bg-success/20 text-success flex items-center justify-center">
-                      <CheckCircle2 className="w-[18px] h-[18px]" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-[13px] font-medium text-success tabular-nums">
-                      Step 3
-                    </span>
-                  </div>
-                  <h3 className="font-title text-xl font-semibold text-on-surface">
-                    Preview and Complete Your Resume.
-                  </h3>
-                  <p className="font-body text-sm leading-[22px] text-on-surface-variant">
-                    Review your structured white A4 resume preview and keep multiple tailored versions ready in your dashboard.
-                  </p>
-                </div>
-                <div className="p-2 rounded bg-surface border border-outline-variant flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs text-on-surface tabular-nums">
-                    A4 · ATS 92/100
-                  </span>
-                  <span className="font-label text-xs font-medium text-success">
-                    Print-Ready
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* How It Works (Interactive 3D Pipeline & Animated 3-Step Flow) */}
+        <HowItWorksSection />
 
         {/* Final Animated CTA Section */}
         <LandingCtaSection />
       </main>
 
-      {/* Structured SaaS Footer */}
-      <footer className="bg-surface py-8">
-        <div className="max-w-7xl mx-auto px-4 lg:px-6 flex flex-col gap-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-            {/* Brand & Status Column */}
-            <div className="md:col-span-5 flex flex-col gap-4">
-              <Link
-                href="#top"
-                className="flex items-center gap-2 self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded"
-              >
-                <span className="w-8 h-8 rounded bg-primary-container border border-primary/40 flex items-center justify-center text-on-primary-container">
-                  <Sparkles className="w-[18px] h-[18px]" aria-hidden="true" />
-                </span>
-                <span className="font-headline text-xl font-semibold text-on-surface">
-                  ResuMind AI
-                </span>
-              </Link>
-              <p className="font-body text-sm leading-[22px] text-on-surface-variant max-w-sm text-pretty">
-                Intelligent resume workspace powered by Google Gemini AI. Craft ATS-verified resumes with live 3D previews and structured A4 exports.
-              </p>
-              <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-surface-container border border-outline-variant">
-                <span className="w-2 h-2 rounded-full bg-success" aria-hidden="true" />
-                <span className="font-mono text-xs text-on-surface-variant">
-                  All AI &amp; ATS services operational
-                </span>
-              </div>
-            </div>
-
-            {/* Navigation Columns */}
-            <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6">
-              <div className="flex flex-col gap-2">
-                <span className="font-label text-sm font-medium text-on-surface">
-                  Product
-                </span>
-                <ul className="flex flex-col gap-2">
-                  <li>
-                    <a
-                      href="#features"
-                      className="font-body text-sm text-on-surface-variant hover:text-on-surface transition-colors"
-                    >
-                      AI Features
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#how-it-works"
-                      className="font-body text-sm text-on-surface-variant hover:text-on-surface transition-colors"
-                    >
-                      3-Step Process
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#ats-preview"
-                      className="font-body text-sm text-on-surface-variant hover:text-on-surface transition-colors"
-                    >
-                      ATS Engine
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <span className="font-label text-sm font-medium text-on-surface">
-                  Workspace
-                </span>
-                <ul className="flex flex-col gap-2">
-                  <li>
-                    <Link
-                      href="/resume"
-                      className="font-body text-sm text-on-surface-variant hover:text-on-surface transition-colors"
-                    >
-                      Dashboard
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/resume/create"
-                      className="font-body text-sm text-on-surface-variant hover:text-on-surface transition-colors"
-                    >
-                      5-Step Editor
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/resume/ai-tools"
-                      className="font-body text-sm text-on-surface-variant hover:text-on-surface transition-colors"
-                    >
-                      AI &amp; ATS Studio
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="flex flex-col gap-2 col-span-2 sm:col-span-1">
-                <span className="font-label text-sm font-medium text-on-surface">
-                  Architecture
-                </span>
-                <ul className="flex flex-col gap-2">
-                  <li className="font-mono text-xs text-on-surface-variant">
-                    Next.js 16 · React 19
-                  </li>
-                  <li className="font-mono text-xs text-on-surface-variant">
-                    Google Gemini AI
-                  </li>
-                  <li className="font-mono text-xs text-on-surface-variant">
-                    MongoDB · Mongoose
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-6 border-t border-outline-variant flex flex-col sm:flex-row items-center justify-between gap-4">
-            <span className="font-label text-xs font-medium text-on-surface-variant">
-              ResuMind AI — Intelligent Resume Workspace
-            </span>
-            <span className="font-mono text-[13px] font-medium text-on-surface-variant">
-              Built for high-signal engineering resumes
-            </span>
-          </div>
-        </div>
-      </footer>
+      {/* Refined Executive SaaS Footer */}
+      <LandingFooter />
     </div>
   );
 }

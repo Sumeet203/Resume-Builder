@@ -22,6 +22,7 @@ export default function Hero3DStage() {
     let animId = 0;
     let targetX = 0;
     let targetY = 0;
+    let scrollYOffset = 0;
     let rotX = 0;
     let rotY = 0;
 
@@ -49,7 +50,12 @@ export default function Hero3DStage() {
       targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 0.3;
     };
 
+    const onScroll = () => {
+      scrollYOffset = Math.min(1.2, window.scrollY / 500) * 0.35;
+    };
+
     container.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const project = (
       x: number,
@@ -77,16 +83,15 @@ export default function Hero3DStage() {
     };
 
     const draw = (time: number) => {
-      const t = time * 0.001;
+      const t = prefersReducedMotion ? 0 : time * 0.001;
       const w = container.clientWidth || 560;
       const h = container.clientHeight || 520;
       const cx = w / 2;
       const cy = h / 2;
 
-      if (!prefersReducedMotion) {
-        rotY += (targetX - rotY) * 0.06;
-        rotX += (targetY - rotX) * 0.06;
-      }
+      // Keep pointer & scroll interaction available even when ambient animation is reduced.
+      rotY += (targetX + scrollYOffset - rotY) * 0.06;
+      rotX += (targetY - scrollYOffset * 0.4 - rotX) * 0.06;
 
       ctx.clearRect(0, 0, w, h);
 
@@ -226,9 +231,8 @@ export default function Hero3DStage() {
       ctx.stroke();
       ctx.restore();
 
-      if (!prefersReducedMotion) {
-        animId = requestAnimationFrame(draw);
-      }
+      // Continue drawing so pointer changes render in reduced-motion mode.
+      animId = requestAnimationFrame(draw);
     };
 
     animId = requestAnimationFrame(draw);
@@ -236,6 +240,7 @@ export default function Hero3DStage() {
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScroll);
       container.removeEventListener("pointermove", onPointerMove);
     };
   }, []);

@@ -69,10 +69,9 @@ export default function Auth3DStage() {
       const cx = w / 2;
       const cy = h / 2;
 
-      if (!prefersReducedMotion) {
-        offsetX += (targetX - offsetX) * 0.05;
-        offsetY += (targetY - offsetY) * 0.05;
-      }
+      // Pointer response remains available; reduced motion only freezes ambient motion.
+      offsetX += (targetX - offsetX) * 0.05;
+      offsetY += (targetY - offsetY) * 0.05;
 
       ctx.clearRect(0, 0, w, h);
 
@@ -171,9 +170,8 @@ export default function Auth3DStage() {
         });
       }
 
-      if (!prefersReducedMotion) {
-        animId = requestAnimationFrame(draw);
-      }
+      // Continue drawing so pointer changes render in reduced-motion mode.
+      animId = requestAnimationFrame(draw);
     };
 
     animId = requestAnimationFrame(draw);
