@@ -139,14 +139,79 @@
   pointer-events: none;
 }
 
+/* Header Command-Dock & Hero 3D Orbital Stage */
+@keyframes heroPrismSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes heroPrismSpinReverse {
+  0% { transform: rotate(45deg); }
+  100% { transform: rotate(-315deg); }
+}
+
+@keyframes heroBusFlow {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -32; }
+}
+
+.hero-prism-outer {
+  animation: heroPrismSpin 38s linear infinite;
+}
+
+.hero-prism-inner {
+  animation: heroPrismSpinReverse 26s linear infinite;
+}
+
+.hero-bus-line {
+  stroke-dasharray: 4 6;
+  animation: heroBusFlow 2.4s linear infinite;
+}
+
+.hero-orbit-stage {
+  isolation: isolate;
+}
+
+.hero-orbit-rig {
+  position: relative;
+}
+
+.hero-orbit-card {
+  transform-style: preserve-3d;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.header-dock {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.header-spotlight {
+  background: radial-gradient(240px circle at var(--hx, 50%) var(--hy, 50%), rgba(139, 92, 246, 0.22), rgba(56, 189, 248, 0.08) 45%, transparent 72%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.header-dock:hover .header-spotlight {
+  opacity: 1;
+}
+
+.nav-pill-indicator {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Keep reduced-motion preferences from compressing every page animation
-     into a near-instant flash. Stop only the decorative CTA effects. */
+     into a near-instant flash. Stop only the decorative effects. */
   .animate-cta-float,
   .animate-cta-float-slow,
   .animate-cta-scan,
   .cta-moving-gradient,
-  .cta-aurora-orbit {
+  .cta-aurora-orbit,
+  .hero-prism-outer,
+  .hero-prism-inner,
+  .hero-bus-line {
     animation: none !important;
   }
 }

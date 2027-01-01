@@ -1,14 +1,13 @@
-import Link from "next/link";
 import {
   Sparkles,
-  ArrowRight,
   BarChart3,
   FileEdit,
   Code2,
   Rocket,
   FileText,
 } from "lucide-react";
-import Hero3DStage from "@/components/Hero3DStage";
+import LandingHeader from "@/components/LandingHeader";
+import LandingHeroSection from "@/components/LandingHeroSection";
 import HowItWorksSection from "@/components/HowItWorksSection";
 import LandingCtaSection from "@/components/LandingCtaSection";
 import LandingFooter from "@/components/LandingFooter";
@@ -16,131 +15,12 @@ import LandingFooter from "@/components/LandingFooter";
 export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
-      {/* Sticky Glassmorphic Top Navbar */}
-      <header className="sticky top-0 z-40 bg-surface/80 backdrop-blur-md border-b border-outline-variant">
-        <div className="max-w-7xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
-          <Link
-            href="#top"
-            className="flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded"
-          >
-            <span className="w-8 h-8 rounded bg-primary-container border border-primary/40 flex items-center justify-center text-on-primary-container">
-              <Sparkles className="w-[18px] h-[18px]" aria-hidden="true" />
-            </span>
-            <span className="font-headline text-xl font-semibold text-on-surface">
-              ResuMind AI
-            </span>
-          </Link>
-
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
-            <a
-              href="#features"
-              className="font-label text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-150"
-            >
-              Features
-            </a>
-            <a
-              href="#how-it-works"
-              className="font-label text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-150"
-            >
-              How It Works
-            </a>
-            <a
-              href="#ats-preview"
-              className="font-label text-sm font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-150"
-            >
-              ATS Engine
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/auth/login"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded bg-transparent text-on-surface-variant font-label text-sm font-medium transition-colors duration-150 hover:text-on-surface hover:bg-surface-container"
-            >
-              Log In
-            </Link>
-            <Link
-              href="/resume"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary font-label text-sm font-semibold transition-colors duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-            >
-              Build My Resume
-            </Link>
-          </div>
-        </div>
-      </header>
+      {/* Floating Interactive Command-Dock Header */}
+      <LandingHeader />
 
       <main id="top" className="flex-1">
-        {/* Hero Section with Interactive 3D Stage */}
-        <section className="relative overflow-hidden border-b border-outline-variant">
-          <div className="max-w-7xl mx-auto px-4 lg:px-6 py-8 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left Column: Copy & CTAs */}
-            <div className="lg:col-span-6 flex flex-col gap-6 z-10">
-              <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-surface-container border border-outline-variant">
-                <span className="w-2 h-2 rounded-full bg-secondary" aria-hidden="true" />
-                <span className="font-mono text-[13px] font-medium text-secondary">
-                  Powered by Google Gemini AI
-                </span>
-              </div>
-
-              <h1 className="font-display text-[32px] leading-[38px] lg:text-[56px] lg:leading-[64px] tracking-[-0.6px] lg:tracking-[-1.1px] font-bold text-on-surface text-balance">
-                Build a Resume That Gets You Noticed.
-              </h1>
-
-              <p className="font-body text-base leading-[26px] text-on-surface-variant max-w-prose text-pretty">
-                Create professional, ATS-friendly resumes with the power of AI. Write better, present smarter, and move closer to your next opportunity.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <Link
-                  href="/resume"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-primary text-on-primary font-label text-sm font-semibold transition-colors duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-                >
-                  <span>Build My Resume</span>
-                  <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />
-                </Link>
-
-                <a
-                  href="#features"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-surface-container border border-outline-variant text-on-surface font-label text-sm font-medium transition-colors duration-150 hover:bg-surface-container-high hover:border-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
-                >
-                  Explore Features
-                </a>
-              </div>
-
-              <div className="pt-4 border-t border-outline-variant grid grid-cols-3 gap-4 max-w-md">
-                <div className="flex flex-col">
-                  <span className="font-mono text-xl font-semibold text-on-surface tabular-nums">
-                    94%
-                  </span>
-                  <span className="font-label text-xs font-medium text-on-surface-variant">
-                    Avg. ATS Parse Rate
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-mono text-xl font-semibold text-secondary tabular-nums">
-                    5 Steps
-                  </span>
-                  <span className="font-label text-xs font-medium text-on-surface-variant">
-                    Guided Builder
-                  </span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-mono text-xl font-semibold text-primary tabular-nums">
-                    A4 PDF
-                  </span>
-                  <span className="font-label text-xs font-medium text-on-surface-variant">
-                    Print-Ready Output
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column: Interactive 3D Hero Stage */}
-            <div className="lg:col-span-6">
-              <Hero3DStage />
-            </div>
-          </div>
-        </section>
+        {/* Hero Section with Infinite 3D Perspective Wireframe Tunnel & Orbital Cloud */}
+        <LandingHeroSection />
 
         {/* Features Section (Bento Grid with Unique Visual Identities) */}
         <section id="features" className="py-8 lg:py-16 border-b border-outline-variant">
